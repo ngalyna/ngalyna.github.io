@@ -1387,6 +1387,11 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
 .event-grid.is-editorial-seven .event-card:first-child .event-media{aspect-ratio:16/9}
 .event-grid.is-editorial-seven .event-card:first-child h4{font-size:clamp(30px,3vw,42px)}
 .event-grid.is-editorial-seven.center-last-desktop .event-card:last-child:nth-child(3n + 2){grid-column:2}
+@media(min-width:1101px){
+  .event-grid.gala-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .gala-grid .event-card{grid-column:span 2}
+  .gala-grid .gala-recent{grid-column:span 3}
+}
 .event-card{
   min-width:0;
 }
@@ -2570,7 +2575,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           </div>
           <p class="group-note">Gala work is best shown through real stage photographs: scale, light, leadership moments and the room’s atmosphere.</p>
         </div>
-        <div class="event-grid is-editorial-seven center-last-desktop">
+        <div class="event-grid is-editorial-seven gala-grid">
           <article class="event-card">
             <figure>
               <div class="event-media">
@@ -2584,6 +2589,34 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
             <div class="event-kicker">Corporate anniversary</div>
             <h4>FLC Group <em>23rd Anniversary</em></h4>
             <p>23rd-anniversary gala with FLC leadership, ceremony cues and a formal stage rhythm.</p>
+          </article>
+          <article class="event-card gala-recent">
+            <figure>
+              <div class="event-media">
+                <div class="event-collage is-wide-main">
+                  <img class="crop-left" src="assets/event-dulux-applicator-night-host.webp" alt="Nga Lyna hosting on the Dulux Applicator Night 2026 stage" loading="lazy" decoding="async" />
+                  <img src="assets/event-dulux-applicator-night-backdrop.webp" alt="Nga Lyna in front of the Dulux Professional event backdrop" loading="lazy" decoding="async" />
+                  <img src="assets/event-dulux-applicator-night-room.webp" alt="Guests seated in the ballroom at Dulux Applicator Night" loading="lazy" decoding="async" />
+                </div>
+              </div>
+            </figure>
+            <div class="event-kicker">Gala dinner</div>
+            <h4>Dulux Professional <em>Applicator Night 2026</em></h4>
+            <p>Nga Lyna hosted the Dulux Professional gala under the theme “Đồng lòng · Tỏa sắc · Vững bước · Vươn xa”.</p>
+          </article>
+          <article class="event-card gala-recent">
+            <figure>
+              <div class="event-media">
+                <div class="event-collage is-wide-main">
+                  <img src="assets/event-irc-tire-gala-host.webp" alt="Nga Lyna hosting the IRC Tire gala" loading="lazy" decoding="async" />
+                  <img src="assets/event-irc-tire-gala-stage.webp" alt="IRC Tire stage with the Dẫn đầu xu hướng theme" loading="lazy" decoding="async" />
+                  <img src="assets/event-irc-tire-gala-room.webp" alt="Gala guests watching the IRC Tire tread design presentation" loading="lazy" decoding="async" />
+                </div>
+              </div>
+            </figure>
+            <div class="event-kicker">Gala dinner</div>
+            <h4>IRC Tire <em>Dẫn đầu xu hướng</em></h4>
+            <p>Nga Lyna hosted IRC Tire’s gala in Hanoi on 12 November 2026, featuring a presentation on tire tread design.</p>
           </article>
           <article class="event-card">
             <figure>
@@ -3534,6 +3567,9 @@ const viCopy = {
   'Gala work is best shown through real stage photographs: scale, light, leadership moments and the room’s atmosphere.':'Các sự kiện gala thể hiện rõ nhất qua ảnh sân khấu thật: quy mô, ánh sáng, phần lãnh đạo và không khí khán phòng.',
   'Corporate gala':'Kỷ niệm doanh nghiệp',
   '23rd-anniversary gala with FLC leadership, ceremony cues and a formal stage rhythm.':'Lễ kỉ niệm 23 năm của FLC với sự tham gia của ban lãnh đạo FLC.',
+  'Gala dinner':'Đêm gala',
+  'Nga Lyna hosted the Dulux Professional gala under the theme “Đồng lòng · Tỏa sắc · Vững bước · Vươn xa”.':'Nga Lyna dẫn đêm gala của Dulux Professional với chủ đề “Đồng lòng · Tỏa sắc · Vững bước · Vươn xa”.',
+  'Nga Lyna hosted IRC Tire’s gala in Hanoi on 12 November 2026, featuring a presentation on tire tread design.':'Nga Lyna dẫn gala IRC Tire tại Hà Nội ngày 12/11/2026, với phần giới thiệu thiết kế hoa lốp.',
   'Client gala':'Gala khách hàng',
   'Client appreciation gala with a large LED stage and formal brand protocol.':'Gala tri ân khách hàng Viettel Security.',
   'Year-end party':'Tiệc cuối năm',
