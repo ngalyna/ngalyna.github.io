@@ -308,6 +308,8 @@
   --gold-deep:#6f5320;
   --line:rgba(21,17,13,.18);
   --line-strong:rgba(21,17,13,.32);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-swap:cubic-bezier(.65,0,.25,1);
 }
 [data-palette="plum"]{
   --ink:#1a0d14;--ink-soft:#3d2630;--paper:#f0e6e0;--paper-2:#e3cfc7;
@@ -320,7 +322,7 @@
 
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-html{scroll-behavior:smooth}
+html:has(.video-open){scrollbar-gutter:stable}
 body{
   background:var(--paper);
   color:var(--ink);
@@ -364,18 +366,20 @@ nav.topnav{
   position:fixed;top:0;left:0;right:0;z-index:50;
   display:flex;align-items:center;justify-content:space-between;
   padding:20px 56px;
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  background:color-mix(in oklab, var(--paper) 78%, transparent);
+  color:var(--paper);
   border-bottom:1px solid transparent;
-  transition:border-color .3s,padding .3s;
+  transition:background .36s,color .32s,border-color .36s,padding .46s var(--ease-out);
 }
-nav.topnav.scrolled{border-bottom-color:var(--line);padding:14px 56px}
+nav.topnav.scrolled{
+  color:var(--ink);background:rgba(246,241,232,.94);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom-color:var(--line);padding:10px 56px;
+}
 @media(max-width:900px){nav.topnav,nav.topnav.scrolled{padding:14px 24px}}
 .brand-mark{
   font-family:'Newsreader',serif;
-  font-size:22px;line-height:1;
-  color:var(--ink);
+  font-size:27px;line-height:1;
+  color:inherit;
   text-decoration:none;
 }
 .brand-mark .dot{
@@ -383,39 +387,76 @@ nav.topnav.scrolled{border-bottom-color:var(--line);padding:14px 56px}
   background:var(--gold-deep);margin:0 10px 3px;vertical-align:middle;
 }
 .brand-mark em{color:var(--gold-deep);font-weight:400}
-.nav-links{display:flex;gap:30px;font-size:11px;text-transform:uppercase;letter-spacing:.18em;font-weight:600}
-.nav-links a{color:var(--ink);text-decoration:none;opacity:.78;transition:opacity .2s}
-.nav-links a:hover{opacity:1}
+.nav-links{
+  display:flex;gap:30px;font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:600;
+  padding:2px 26px;border:1px solid transparent;border-radius:40px;
+  transition:background .38s,border-color .38s,box-shadow .38s;
+}
+.topnav:not(.scrolled) .nav-links,
+.topnav:not(.scrolled) .lang-toggle,.hero .lang-toggle-mobile,
+.hero[data-variant="cinematic"] .btn-primary,.reel-play,.video-modal-close{
+  color:#fffaf2;
+  background:linear-gradient(120deg,#fff4df20,transparent 50%,#ffe1a510),rgba(32,20,12,.52);
+  border:1px solid rgba(255,241,211,.44);
+  box-shadow:inset 0 1px 0 #fff6df38,inset 0 -1px 4px #ffe7b316,0 6px 24px #150d0626;
+  -webkit-backdrop-filter:blur(18px) saturate(125%);
+  backdrop-filter:blur(18px) saturate(125%);
+}
+.nav-links a{
+  position:relative;color:inherit;text-decoration:none;
+  padding:12px 0;opacity:.86;transition:opacity .2s;
+}
+.nav-links a::after{
+  content:"";position:absolute;bottom:6px;left:0;right:.18em;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:right;
+  transition:transform .4s var(--ease-out);
+}
+.nav-links a:is(:hover,:focus-visible,[aria-current]){opacity:1}
+.nav-links a:is(:hover,:focus-visible,[aria-current])::after{transform:scaleX(1);transform-origin:left}
+.topnav.scrolled .nav-links a::after{background:var(--gold-deep)}
+.topnav:not(.scrolled) .nav-links a{opacity:1}
+.topnav:not(.scrolled) :is(.nav-links,.brand-mark){text-shadow:0 2px 6px #15110d}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .lang-toggle{
+  position:relative;isolation:isolate;
   display:inline-flex;align-items:center;gap:0;
   border:1px solid rgba(168,137,90,.34);
   background:rgba(246,241,232,.9);
   color:var(--ink);
   border-radius:999px;
   padding:3px;
-  font-size:10px;
+  font-family:inherit;font-size:11px;
   line-height:1;
   letter-spacing:.14em;
   text-transform:uppercase;
   font-weight:700;
   cursor:pointer;
-  transition:border-color .25s,background .25s,box-shadow .25s;
+  transition:border-color .25s,background .25s,box-shadow .25s,transform .25s;
 }
+.lang-toggle::before{
+  content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);
+  z-index:-1;border-radius:inherit;background:var(--ink);
+  transition:transform .36s var(--ease-swap);
+}
+body[data-lang="vi"] .lang-toggle::before{transform:translateX(100%)}
+.lang-toggle:active{transform:scale(.96)}
 .lang-toggle span{
-  min-width:34px;
-  padding:9px 9px;
+  width:38px;
+  padding:11px 0;
   border-radius:999px;
-  opacity:.64;
+  opacity:.85;
   text-align:center;
   transition:background .25s,color .25s,opacity .25s;
 }
 body[data-lang="en"] .lang-toggle .en,
 body[data-lang="vi"] .lang-toggle .vn{
-  background:var(--ink);
   color:var(--paper);
   opacity:1;
 }
-.lang-toggle:hover{border-color:var(--line-strong);box-shadow:0 8px 20px rgba(21,17,13,.12)}
+.lang-toggle:hover{border-color:var(--gold);box-shadow:0 8px 20px rgba(21,17,13,.12)}
+.topnav:not(.scrolled) .lang-toggle::before,.lang-toggle-mobile::before{background:var(--paper)}
+body[data-lang="en"] :is(.topnav:not(.scrolled) .lang-toggle,.lang-toggle-mobile) .en,
+body[data-lang="vi"] :is(.topnav:not(.scrolled) .lang-toggle,.lang-toggle-mobile) .vn{color:var(--ink)}
 .lang-toggle-mobile{display:none}
 .nav-cta{
   font-family:'Newsreader',serif;font-style:italic;font-size:18px;
@@ -472,18 +513,34 @@ section.hero{
 }
 .hero-cta{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .btn-primary{
-  display:inline-flex;align-items:center;gap:10px;
-  padding:14px 26px;
+  position:relative;isolation:isolate;overflow:hidden;
+  display:inline-flex;align-items:center;gap:18px;
+  padding:6px 6px 6px 24px;
   background:var(--ink);color:var(--paper);
   text-decoration:none;
   font-family:'Newsreader',serif;font-style:italic;
   font-size:20px;border-radius:999px;
-  transition:background .25s cubic-bezier(.4,0,.2,1), color .25s, transform .25s, box-shadow .25s;
+  transition:transform .36s var(--ease-out), box-shadow .36s;
   border:1px solid var(--ink);
 }
-.btn-primary:hover{background:transparent;color:var(--ink);transform:translateY(-1px);box-shadow:0 10px 24px rgba(21,17,13,.22)}
-.btn-primary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.btn-primary svg{width:14px;height:14px}
+.btn-primary::before{
+  content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);
+  clip-path:circle(0% at calc(100% - 28px) 50%);
+  transition:clip-path .5s var(--ease-swap);
+}
+.btn-primary:focus-visible{outline:2px solid var(--paper);outline-offset:5px}
+.btn-primary svg{
+  width:44px;height:44px;padding:14px;border-radius:50%;
+  background:var(--paper);color:var(--ink);
+  transition:transform .46s var(--ease-out),color .3s,background .3s;
+}
+@media(hover:hover){
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 26px #150e073d}
+}
+.btn-primary:is(:hover,:focus-visible,:active)::before{clip-path:circle(145% at calc(100% - 28px) 50%)}
+.hero[data-variant="cinematic"] .btn-primary:is(:hover,:focus-visible,:active){color:var(--ink)}
+.btn-primary:is(:hover,:focus-visible,:active) svg{transform:scale(.91);background:var(--ink);color:#ecd19d}
+.btn-primary:active,.mobile-more-toggle:active{transform:scale(.97);transition-duration:.1s}
 .btn-text{
   font-size:13px;text-transform:uppercase;letter-spacing:.2em;
   color:var(--ink);text-decoration:none;font-weight:600;
@@ -545,8 +602,9 @@ section.hero{
 .hero[data-variant="cinematic"] .hero-image-wrap::after{
   content:"";position:absolute;inset:0;
   background:
-    radial-gradient(ellipse 72% 58% at 26% 78%, rgba(12,9,6,.64) 0%, rgba(12,9,6,.42) 42%, rgba(12,9,6,0) 72%),
-    linear-gradient(to top, rgba(21,17,13,.78) 0%, rgba(21,17,13,.2) 50%, rgba(21,17,13,.36) 100%);
+    linear-gradient(to bottom,rgba(12,8,3,.8),transparent 24%),
+    radial-gradient(ellipse 76% 76% at 10% 70%, rgba(12,9,6,.76), rgba(12,9,6,.46) 48%, transparent 75%),
+    linear-gradient(to top, rgba(21,17,13,.78),rgba(21,17,13,.1) 56%,rgba(21,17,13,.08));
 }
 .hero[data-variant="cinematic"] .hero-text{
   position:relative;z-index:1;color:var(--paper);
@@ -561,12 +619,17 @@ section.hero{
   text-shadow:0 2px 16px rgba(0,0,0,.62);
 }
 .hero[data-variant="cinematic"] .hero-headline em{color:#e8c98c}
-.hero[data-variant="cinematic"] .hero-vi{color:#e8c98c}
-.hero[data-variant="cinematic"] .hero-meta{border-color:rgba(255,255,255,.2)}
+.hero[data-variant="cinematic"] .hero-vi{color:#f3dbac;text-wrap:balance;text-shadow:0 2px 8px #150d06}
+.hero[data-variant="cinematic"] .hero-meta{border-color:rgba(255,255,255,.27);width:fit-content}
 .hero[data-variant="cinematic"] .hero-meta .item .k{color:#f0dcae;text-shadow:0 2px 12px rgba(0,0,0,.54)}
 .hero[data-variant="cinematic"] .hero-meta .item .v{color:#fffaf0;text-shadow:0 2px 12px rgba(0,0,0,.52)}
-.hero[data-variant="cinematic"] .btn-primary{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.hero[data-variant="cinematic"] .btn-primary:hover{background:transparent;color:var(--paper)}
+.hero[data-variant="cinematic"] .btn-primary{transition:color .26s .1s,transform .3s var(--ease-out),box-shadow .3s}
+@media(min-width:901px){
+  .hero[data-variant="cinematic"] .hero-grid{padding:112px 0 clamp(40px,8vh,88px)}
+  .hero[data-variant="cinematic"] .hero-vi{font-size:clamp(21px,1.86vw,28px);max-width:25em;line-height:1.3;margin-bottom:26px}
+  body[data-lang="vi"] .hero-headline{line-height:1.06}
+  .hero-text .eyebrow::after{display:none}
+}
 .hero[data-variant="cinematic"] .btn-text{color:var(--paper);border-color:#d9b985}
 .hero[data-variant="cinematic"] .frame-tag,
 .hero[data-variant="cinematic"] .frame-num{display:none}
@@ -606,10 +669,6 @@ section.hero{
     z-index:8;
     top:16px;
     right:20px;
-    background:rgba(246,241,232,.9);
-    backdrop-filter:blur(10px);
-    -webkit-backdrop-filter:blur(10px);
-    box-shadow:0 8px 24px rgba(21,17,13,.14);
   }
   .hero-name{
     display:block;
@@ -635,13 +694,12 @@ section.hero{
   .hero[data-variant="cinematic"] .hero-grid{min-height:100svh;height:100svh}
   .hero[data-variant="cinematic"] .hero-image-wrap{position:absolute;inset:0;margin:0;aspect-ratio:auto;max-height:none}
   .hero[data-variant="cinematic"] .hero-image-wrap img{object-position:55% center;filter:none}
-  .hero[data-variant="cinematic"] .hero-text{padding:0 24px 44px}
+  .hero[data-variant="cinematic"] .hero-text{padding:0 24px}
   .hero[data-variant="cinematic"] .hero-image-wrap::after{
     background:
-      radial-gradient(ellipse 92% 56% at 18% 68%, rgba(12,9,6,.50) 0%, rgba(12,9,6,.30) 48%, rgba(12,9,6,0) 76%),
-      linear-gradient(to top, rgba(21,17,13,.60) 0%, rgba(21,17,13,.14) 54%, rgba(21,17,13,.24) 100%);
+      radial-gradient(ellipse 96% 62% at 8% 72%, rgba(12,9,6,.67) 0%, rgba(12,9,6,.4) 48%, transparent 76%),
+      linear-gradient(to top, rgba(21,17,13,.82),rgba(21,17,13,.38) 35%, rgba(21,17,13,.04) 62%,rgba(21,17,13,.22));
   }
-  body[data-lang="vi"] .hero[data-variant="cinematic"] .hero-text{padding-bottom:28px}
   body[data-lang="vi"] .hero[data-variant="cinematic"] .hero-name{margin-bottom:20px;padding-bottom:13px}
   body[data-lang="vi"] .hero[data-variant="cinematic"] .hero-text .eyebrow{margin-bottom:18px}
   body[data-lang="vi"] .hero[data-variant="cinematic"] .hero-headline{
@@ -654,8 +712,8 @@ section.hero{
     line-height:1.28;
     margin-bottom:22px;
   }
-  .hero[data-variant="cinematic"] .btn-primary{font-size:17px;padding:10px 19px;background:rgba(246,241,232,.92)}
-  .hero[data-variant="cinematic"] .btn-primary svg{width:11px;height:11px}
+  .hero[data-variant="cinematic"] .btn-primary{font-size:18px;padding:5px 5px 5px 20px;gap:14px}
+  .hero[data-variant="cinematic"] .btn-primary svg{width:38px;height:38px;padding:12px}
 }
 
 /* ====== SECTION SHELL ====== */
@@ -791,26 +849,11 @@ section.chap{padding:140px 0;position:relative}
 .hall-band .eyebrow{color:#d9b985}
 
 .brand-tail{
-  margin-top:52px;padding-top:32px;
-  border-top:1px solid rgba(255,255,255,.16);
-  overflow:hidden;
+  margin-top:38px;display:flex;align-items:center;gap:16px;
+  border-block:1px solid rgba(255,255,255,.16);
 }
-.brand-tail .tail-kicker{
-  font-size:11px;text-transform:uppercase;letter-spacing:.24em;
-  color:#d9b985;font-weight:700;margin-bottom:14px;
-}
-.brand-tail .tail-title{
-  font-family:'Newsreader',serif;
-  font-size:clamp(22px,2.1vw,30px);
-  line-height:1.08;letter-spacing:-.012em;
-  color:var(--paper);margin:0;
-}
-.brand-tail .tail-title em{font-style:normal;color:#d9b985}
 .hall-marquee{
-  margin-top:34px;
-  overflow:hidden;
-  border-top:1px solid rgba(255,255,255,.18);
-  border-bottom:1px solid rgba(255,255,255,.18);
+  overflow:hidden;min-width:0;flex:1;
   position:relative;
   padding:32px 0;
 }
@@ -820,9 +863,32 @@ section.chap{padding:140px 0;position:relative}
 .hall-marquee::before{left:0;background:linear-gradient(90deg,var(--ink),transparent)}
 .hall-marquee::after{right:0;background:linear-gradient(-90deg,var(--ink),transparent)}
 .hall-marquee .track{
-  display:flex;gap:80px;
-  animation:brandTrack 42s linear infinite;
+  --space:48px;
+  display:flex;gap:var(--space);width:max-content;padding-right:var(--space);
+  animation:brandTrack 130s linear infinite;
   white-space:nowrap;
+}
+.brand-control{
+  display:inline-flex;justify-content:center;align-items:center;flex:none;
+  width:44px;height:44px;padding:0;color:var(--paper);
+  background:#fff8ed0b;border:1px solid #f9ebd44d;border-radius:26px;cursor:pointer;
+  transition:background .25s,transform .22s var(--ease-out);
+}
+.brand-control:hover{background:#fff8ed1c}
+.brand-control:active{transform:scale(.96)}
+.brand-control:focus-visible{outline:2px solid #e6c990;outline-offset:3px}
+.brand-expand svg{width:20px;height:20px;transition:transform .36s var(--ease-out)}
+.brand-expand[aria-expanded="true"] svg{transform:rotate(180deg)}
+.brand-pause{order:1}
+.brand-pause::before{content:"";width:10px;height:13px;border-inline:3px solid}
+.brand-pause[aria-pressed="true"]::before{
+  border:7px solid transparent;border-left:11px solid currentColor;width:0;height:0;margin-left:9px;
+}
+.hall-marquee.paused .track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .brand-pause,.hall-marquee .track > [aria-hidden="true"]{display:none}
+  .hall-marquee{overflow-x:auto}
+  .hall-marquee::before,.hall-marquee::after{display:none}
 }
 .hall-marquee .track > span{
   font-family:'Newsreader',serif;
@@ -832,19 +898,17 @@ section.chap{padding:140px 0;position:relative}
   opacity:.92;
   flex-shrink:0;
 }
-.hall-marquee .track > span::after{content:" ·";color:rgba(216,185,133,.42);margin-left:80px}
+.hall-marquee .track > span::after{content:" ·";color:rgba(216,185,133,.62);margin-left:var(--space)}
 @keyframes brandTrack{
   from{transform:translateX(0)}
   to{transform:translateX(-50%)}
 }
 @media(max-width:900px){
-  .brand-tail{margin-top:42px;padding-top:26px}
-  .brand-tail .tail-title{font-size:clamp(18px,4.8vw,22px);max-width:none;white-space:nowrap}
+  .brand-tail{margin-top:18px;gap:10px}
   .hall-marquee{padding:24px 0}
   .hall-marquee::before,.hall-marquee::after{width:34px}
-  .hall-marquee .track{gap:28px;animation-duration:36s}
+  .hall-marquee .track{--space:28px;animation-duration:105s}
   .hall-marquee .track > span{font-size:23px}
-  .hall-marquee .track > span::after{margin-left:28px}
 }
 
 
@@ -1056,7 +1120,7 @@ footer.foot{
 .foot .col a{color:#bdb29c;text-decoration:none;display:block;padding:6px 0;font-size:14px}
 .foot .col a:hover{color:var(--paper)}
 .foot-intro{
-  font-size:13px;
+  font-size:16px;text-wrap:pretty;
   margin-top:22px;
   max-width:600px;
   color:#bdb29c;
@@ -1080,8 +1144,8 @@ footer.foot{
 }
 .booking-note p{
   margin:0;
-  color:#bdb29c;
-  font-size:13px;
+  color:#d6ccb6;
+  font-size:15px;
   line-height:1.75;
 }
 .lang-toggle-footer{
@@ -1091,9 +1155,9 @@ footer.foot{
   background:rgba(246,241,232,.06);
   color:#f6f1e8;
 }
+.lang-toggle-footer::before{background:var(--paper)}
 body[data-lang="en"] .lang-toggle-footer .en,
 body[data-lang="vi"] .lang-toggle-footer .vn{
-  background:#f6f1e8;
   color:#15110d;
 }
 /* Navigate — tidy wrapping link row, consistent on every screen */
@@ -1108,13 +1172,19 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
   font-family:'Newsreader',serif;font-style:italic;font-size:12px;
   color:#8a8174;min-width:22px;
 }
-.foot-nav .nav-set a:hover{color:var(--paper);padding-left:6px}
-.foot-nav .nav-set a:hover .idx{color:#d9b985}
+.foot-nav .nav-set a{min-height:48px;position:relative;font-size:16px}
+.foot-nav .nav-set a::after{
+  content:"";position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:#d9b985;transform:scaleX(0);transform-origin:left;transition:transform .44s var(--ease-out);
+}
+.foot-nav .nav-set a:is(:hover,:focus-visible){color:var(--paper);padding-left:6px}
+.foot-nav .nav-set a:is(:hover,:focus-visible) .idx{color:#d9b985}
+.foot-nav .nav-set a:is(:hover,:focus-visible)::after{transform:scaleX(1)}
 .foot-base{
   border-top:1px solid rgba(255,255,255,.14);
   padding-top:24px;font-size:12px;
   display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;
-  color:#8a8174;
+  color:#bdb29c;
 }
 @media(max-width:900px){
   .foot-grid{gap:44px}
@@ -1152,7 +1222,9 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
   font-size:clamp(40px,5vw,68px);line-height:1;
   margin:0 0 22px;letter-spacing:-.015em;
 }
-.cap-statement h2 em{font-style:normal;color:var(--gold-deep)}
+.cap-statement h2 em{display:block;font-style:normal;color:var(--gold-deep)}
+.cap-statement h2,.cap-title,.logo-wall-title,.portfolio-group-title h3,.event-card h4{text-wrap:balance}
+body[data-lang="vi"] :is(.cap-statement h2,.portfolio-group-title h3,.foot-heading){line-height:1.12}
 .cap-statement p{
   font-size:16px;line-height:1.7;color:var(--ink-soft);
   max-width:460px;margin:0;
@@ -1162,9 +1234,15 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
   display:grid;grid-template-columns:50px 1fr;
   gap:24px;padding:24px 0;
   border-bottom:1px solid var(--line);
-  align-items:start;transition:padding .3s;
+  align-items:start;position:relative;
 }
-.cap-row:hover{padding-left:14px}
+.cap-row::after{
+  content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--gold);
+  transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease-out);
+}
+@media(hover:hover){
+  .cap-row:hover::after{transform:scaleX(1)}
+}
 .cap-no{
   font-family:'Newsreader',serif;font-style:italic;
   color:var(--gold-deep);font-size:32px;font-weight:400;
@@ -1178,7 +1256,7 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
 }
 .cap-title em{font-style:normal;color:var(--gold-deep)}
 .cap-desc{
-  font-size:14px;color:var(--ink-soft);line-height:1.65;
+  font-size:16px;color:var(--ink-soft);line-height:1.65;text-wrap:pretty;
   max-width:520px;
 }
 
@@ -1331,6 +1409,96 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
 .portfolio-head .section-num{font-size:19px}
 .portfolio-head .section-title{max-width:920px}
 .portfolio-groups{display:grid;gap:76px}
+.index-trigger{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  min-height:44px;padding:0 18px;font:600 14px 'Manrope',sans-serif;
+  color:var(--ink);background:#ffffff47;border:1px solid var(--line-strong);
+  border-radius:999px;cursor:pointer;
+  transition:background .25s,transform .22s var(--ease-out),box-shadow .25s;
+}
+.index-trigger svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6}
+.portfolio-head .index-trigger{justify-self:start}
+@media(min-width:901px){
+  .portfolio-head{grid-template-columns:1fr auto}
+  .portfolio-head .section-num{grid-column:1/-1}
+  .portfolio-head .index-trigger{align-self:center}
+}
+.floating-index{display:none}
+@media(max-width:900px){
+  .floating-index{
+    display:flex;position:fixed;z-index:48;right:16px;top:max(12px,env(safe-area-inset-top));
+    color:#fff9ef;background:rgba(30,21,13,.78);border-color:#ffefd577;
+    box-shadow:inset 0 1px #ffffff28,0 4px 16px #1a100523;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    opacity:0;visibility:hidden;translate:0 -10px;
+    transition:opacity .22s,translate .32s var(--ease-out),visibility .22s,transform .18s;
+  }
+  .floating-index.visible{opacity:1;visibility:visible;translate:none}
+  .portfolio-group{scroll-margin-top:62px}
+}
+.index-trigger:active{transform:scale(.96)}
+.chapter-index{
+  width:min(520px,calc(100% - 28px));max-width:none;max-height:90vh;max-height:90dvh;
+  padding:0;background:rgba(252,247,238,.96);color:var(--ink);
+  border:1px solid #fffcf6;border-radius:26px;
+  box-shadow:0 18px 60px #140e0733;
+  overscroll-behavior:contain;
+}
+.chapter-index::backdrop{background:rgba(20,14,7,.48);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.chapter-index[open]{animation:rise .32s var(--ease-out)}
+body:has(.chapter-index[open]){overflow:hidden}
+.index-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 14px 24px;position:sticky;top:0;z-index:1;
+  background:var(--paper);border-bottom:1px solid var(--line);
+}
+.index-head h2{font:400 28px/1 'Newsreader',serif;margin:0}
+.index-head form button{
+  border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;
+  color:inherit;width:44px;height:44px;font-size:24px;line-height:1;
+}
+.chapter-index nav{padding:0 22px 16px}
+.chapter-index a{
+  min-height:45px;display:flex;gap:14px;align-items:center;
+  text-decoration:none;color:var(--ink-soft);font-size:15px;padding:8px 0;
+  border-bottom:1px solid #15110d16;transition:color .2s,background .2s;
+}
+.index-chapters{display:flex;flex-wrap:wrap;gap:0 16px;padding:10px 0}
+.index-chapters a{font-size:14px;font-weight:600;border:none}
+.index-chapters a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+.chapter-index h3{
+  margin:8px 0;font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:var(--gold-deep);
+}
+.index-events span{color:var(--gold-deep);font:italic 17px 'Newsreader',serif;min-width:22px}
+.index-events a:last-child{border:none}
+.index-events a[aria-current]{font-weight:700;color:var(--gold-deep)}
+.index-events a[aria-current]::after{content:"";width:20px;height:1px;margin-left:auto;background:currentColor}
+@media(hover:hover){
+  .chapter-index a:hover{color:var(--gold-deep);background:#aa85590d}
+  .index-head form button:hover,.portfolio-head .index-trigger:hover{background:#fffbf4}
+}
+@media(max-width:600px){
+  .chapter-index{margin:auto auto max(10px,env(safe-area-inset-bottom));max-height:86dvh}
+  .chapter-index nav{padding-inline:18px}
+  .index-chapters{display:grid;grid-template-columns:repeat(6,1fr);gap:0 8px;padding:6px 0}
+  .index-chapters a{grid-column:span 2;justify-content:center;border-bottom:1px solid var(--line)}
+  .index-chapters a:nth-child(n+4){grid-column:span 3}
+  .index-chapters a:last-child{color:var(--gold-deep)}
+}
+@media(max-width:380px){
+  .index-chapters{grid-template-columns:1fr 1fr}
+  .index-chapters a:nth-child(n){grid-column:auto}
+  .index-chapters a:nth-child(5){grid-column:span 2}
+}
+@media(max-width:600px){
+  .index-head{padding:10px 12px 10px 18px}
+  .index-head h2{font-size:24px}
+}
+.index-head .lang-toggle{margin-left:auto;margin-right:8px}
+@media(max-width:360px){
+  .index-head h2{font-size:20px}
+  .index-head .lang-toggle span{width:32px}
+}
 .portfolio-group{
   border-top:1px solid var(--line);
   padding-top:44px;
@@ -1360,12 +1528,18 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
   display:none;
 }
 .gaming-profile-link{
-  display:inline-flex;align-items:center;min-height:44px;
+  display:inline-flex;align-items:center;gap:10px;min-height:44px;
   margin-top:12px;padding:6px 0;color:var(--gold-deep);
-  font-size:14px;font-weight:600;text-decoration:underline;
-  text-underline-offset:5px;text-decoration-thickness:1px;
+  font-size:14px;font-weight:600;line-height:1.45;
 }
-.gaming-profile-link:hover{text-decoration-thickness:2px}
+.gaming-profile-link svg{
+  box-sizing:border-box;flex:none;width:30px;height:30px;padding:6px;
+  border-radius:50%;border:1px solid var(--line-strong);
+  transition:background .24s,color .24s,transform .32s var(--ease-out);
+}
+.gaming-profile-link:is(:hover,:focus-visible) svg{
+  color:var(--paper);background:var(--ink);transform:translate(2px,-2px);
+}
 .gaming-profile-link:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 .event-grid{
   display:grid;grid-template-columns:repeat(3,1fr);
@@ -1399,6 +1573,7 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
   margin:0 0 13px;
 }
 .event-card .event-media{
+  cursor:zoom-in;
   position:relative;overflow:hidden;background:linear-gradient(135deg, rgba(232,201,140,.14), rgba(255,255,255,.12)), var(--paper);
   aspect-ratio:4/3;
 }
@@ -1410,22 +1585,15 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
   width:100%;height:100%;object-fit:cover;display:block;
   filter:saturate(.95);
   transform:translate(var(--img-x,0),var(--img-y,0)) scale(var(--img-scale,1));
-  transition:transform 1s ease, filter .3s;
+  transition:transform .85s var(--ease-out), filter .35s;
 }
-.event-card:hover .event-media img{transform:translate(var(--img-x,0),var(--img-y,0)) scale(calc(var(--img-scale,1) * 1.025));filter:saturate(1)}
-@media(hover:none){
-  .event-card.in-view .event-media img{
-    transform:translate(var(--img-x,0),var(--img-y,0)) scale(calc(var(--img-scale,1) * 1.018));
-    filter:saturate(1);
-  }
-  .event-card.in-view .event-collage{gap:0}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .event-card:hover .event-media img{transform:translate(var(--img-x,0),var(--img-y,0)) scale(calc(var(--img-scale,1) * 1.025));filter:saturate(1)}
 }
 .event-card .event-collage{
   display:grid;grid-template-columns:1.45fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);
   gap:5px;width:100%;height:100%;
-  transition:gap .52s cubic-bezier(.22,.61,.36,1);
 }
-.event-card:hover .event-collage{gap:0}
 .event-card .event-collage img{min-width:0;min-height:0}
 .event-card .event-collage img:first-child{grid-row:1 / span 2}
 .event-card .event-collage.is-equal{grid-template-columns:1fr 1fr}
@@ -1450,7 +1618,7 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
 }
 .event-card.wide-fill{grid-column:span 2}
 .event-card .event-kicker{
-  font-size:10px;text-transform:uppercase;letter-spacing:.18em;
+  font-size:12px;text-transform:uppercase;letter-spacing:.14em;
   color:var(--gold-deep);font-weight:700;
   margin-bottom:7px;
 }
@@ -1463,7 +1631,7 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
 .event-card h4 em{font-style:normal;color:var(--gold-deep)}
 .event-card p{
   margin:0;color:var(--ink-soft);
-  font-size:13px;line-height:1.55;
+  font-size:16px;line-height:1.6;text-wrap:pretty;
 }
 .event-card.featured{grid-column:span 2}
 .event-card.featured h4{font-size:clamp(30px,3vw,42px)}
@@ -1487,12 +1655,15 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
 }
 .mobile-more-toggle{
   display:none;
+  max-width:100%;line-height:1.2;text-wrap:balance;
+  position:relative;gap:14px;
   margin-top:24px;
-  min-height:44px;
-  padding:12px 20px;
-  border:1px solid var(--line-strong);
+  min-height:48px;
+  padding:7px 8px 7px 20px;
+  border:1px solid rgba(111,83,32,.32);
   border-radius:999px;
-  background:transparent;
+  background:linear-gradient(115deg,#ffffff80,#ffffff25);
+  box-shadow:inset 0 1px #ffffffac,0 4px 14px #3723050a;
   color:var(--ink);
   font-family:'Newsreader',serif;
   font-style:italic;
@@ -1501,14 +1672,20 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
   -webkit-tap-highlight-color:transparent;
   transition:background .24s ease,border-color .24s ease,color .24s ease,opacity .24s ease,transform .24s ease;
 }
-.mobile-more-toggle:hover{background:rgba(168,137,90,.08)}
+.mobile-more-toggle::after,.mobile-more-toggle::before{
+  content:"";display:block;width:32px;height:32px;flex:none;border-radius:50%;
+  background:linear-gradient(var(--paper) 0 0) center / 12px 1.5px no-repeat var(--ink);
+  transition:transform .36s var(--ease-out);
+}
+.mobile-more-toggle::before{
+  position:absolute;right:8px;background-color:transparent;transform:rotate(90deg);
+}
+.mobile-more-toggle[aria-expanded="true"]::before{transform:rotate(180deg)}
+.mobile-more-toggle:active{background:rgba(168,137,90,.16)}
 .mobile-more-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.mobile-more-toggle:disabled{cursor:default;opacity:.78;transform:translateY(-1px)}
 .mobile-more-toggle .less-label{display:none}
 .portfolio-group.is-expanded .mobile-more-toggle .more-label{display:none}
 .portfolio-group.is-expanded .mobile-more-toggle .less-label{display:inline}
-.portfolio-group.is-collapsing .mobile-more-toggle .more-label{display:none}
-.portfolio-group.is-collapsing .mobile-more-toggle .less-label{display:inline}
 @media(max-width:1100px){
       .event-grid,.event-grid.is-four,.event-grid.is-featured-five,.event-grid.is-featured-six,.event-grid.is-editorial-seven{grid-template-columns:repeat(2,1fr)}
       .event-grid.is-editorial-seven.center-last-desktop .event-card:last-child:nth-child(3n + 2){grid-column:auto}
@@ -1534,41 +1711,28 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
   .event-card.wide-fill{grid-column:auto}
   .event-card.desktop-featured{order:-1}
   .event-card img.oeg-wide{object-position:63% center;--img-x:-4%}
-  .portfolio-group.mobile-collapsible{overflow-anchor:none}
-  .portfolio-group.mobile-collapsible.is-preparing-more .mobile-more-toggle{opacity:.72}
-  .portfolio-group.mobile-collapsible.is-expanded .event-grid > .event-card:nth-child(n+5){
-    overflow:hidden;
-    animation:mobileMoreIn .76s cubic-bezier(.19,1,.22,1) both;
-    transform-origin:top center;
-    will-change:opacity, max-height, transform;
-  }
-  .portfolio-group.mobile-collapsible.is-collapsing .event-grid > .event-card:nth-child(n+5){
-    overflow:hidden;
-    pointer-events:none;
-    transform-origin:top center;
-    will-change:opacity, max-height, transform;
-    animation:mobileMoreOut .72s cubic-bezier(.33,0,.2,1) both;
-  }
-  .portfolio-group.mobile-collapsible:not(.is-expanded):not(.is-collapsing) .event-grid > .event-card:nth-child(n+5){display:none}
-  .portfolio-group.mobile-collapsible .mobile-more-toggle{display:inline-flex;align-items:center;justify-content:center}
   .portfolio-note{display:block}
   .portfolio-note b{display:block;margin-bottom:12px}
 }
-@keyframes mobileMoreIn{
-  0%{opacity:0;max-height:0;transform:translateY(12px)}
-  38%{opacity:.18}
-  100%{opacity:1;max-height:1200px;transform:translateY(0)}
+.event-panel{overflow-anchor:none}
+.mobile-more-toggle[aria-controls]{display:inline-flex;align-items:center;justify-content:center}
+.event-panel{
+  display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+  transition:grid-template-rows .48s var(--ease-out),opacity .22s,visibility 0s .48s;
 }
-@keyframes mobileMoreOut{
-  0%{opacity:1;max-height:var(--mobile-card-height,1200px);transform:translateY(0)}
-  50%{opacity:.08;transform:translateY(-3px)}
-  100%{opacity:0;max-height:0;transform:translateY(-4px)}
+.is-expanded > .event-panel{
+  grid-template-rows:1fr;opacity:1;visibility:visible;
+  transition:grid-template-rows .52s var(--ease-out),opacity .35s .06s;
 }
-@media(prefers-reduced-motion:reduce){
-  .portfolio-group.mobile-collapsible.is-expanded .event-grid > .event-card:nth-child(n+5),
-  .portfolio-group.mobile-collapsible.is-collapsing .event-grid > .event-card:nth-child(n+5){
-    animation:none;
-  }
+.event-grid.extra-events{
+  min-height:0;overflow:hidden;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px;
+}
+.extra-events .event-card{padding-top:28px}
+@media(min-width:1101px){
+  .event-grid.extra-events.three-across{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .event-grid.extra-events{grid-template-columns:minmax(0,1fr);row-gap:0}
 }
 @media(max-width:520px){
   .event-card .event-collage.m-second-main img:first-child{grid-row:auto;order:2}
@@ -1647,6 +1811,7 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
 
 .reel-card{display:flex;flex-direction:column;gap:14px}
 .reel-card .reel-title-line{
+  flex:1;grid-template-rows:1fr auto;
   display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:10px;
   min-height:82px;padding-bottom:10px;border-bottom:1px solid var(--line);
 }
@@ -1661,7 +1826,7 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
 }
 .reel-card .reel-cap em{font-style:normal;color:var(--gold-deep)}
 .reel-card .reel-tag{
-  font-size:10px;text-transform:uppercase;letter-spacing:.22em;
+  font-size:11px;text-transform:uppercase;letter-spacing:.14em;
   color:var(--gold-deep);font-weight:600;
   padding:4px 10px;border:1px solid var(--line);border-radius:999px;
   grid-column:2;justify-self:start;white-space:nowrap;margin-top:7px;
@@ -1696,52 +1861,81 @@ body[data-lang="vi"] .lang-toggle-footer .vn{
 }
 .reel-play{
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:72px;height:72px;border-radius:50%;
-  background:rgba(246,241,232,.94);
-  display:flex;align-items:center;justify-content:center;
-  transition:transform .3s,background .3s;
-  pointer-events:none;border:none;z-index:2;
-  box-shadow:0 6px 24px rgba(21,17,13,.28);
+  border-radius:50%;display:grid;place-items:center;z-index:2;
+  transition:transform .4s var(--ease-out),background-color .25s,color .25s;
 }
-.reel-play svg{width:22px;height:22px;margin-left:3px;fill:var(--ink);display:block}
-.reel-lite:hover .reel-play{transform:translate(-50%,-50%) scale(1.08);background:var(--paper)}
+.reel-play svg{margin-left:3px;fill:currentColor}
+.reel-lite:focus-visible{outline:2px solid var(--gold-deep);outline-offset:4px}
+.reel-lite:is(:hover,:focus-visible) .reel-play{
+  transform:translate(-50%,-50%) scale(1.08);background-color:var(--paper);color:var(--ink);
+}
+.reel-lite:active .reel-play{transform:translate(-50%,-50%) scale(.92)}
+button.reel-lite{display:block;width:100%;padding:0}
 .video-modal{
-  position:fixed;inset:0;z-index:100;
-  display:none;align-items:center;justify-content:center;
-  padding:28px;background:rgba(13,10,7,.78);
+  padding:0;border:0;background:transparent;color:var(--paper);
+  width:min(420px,calc(100% - 32px));max-width:none;max-height:none;
+  opacity:0;transition:opacity .22s;
 }
-.video-modal.open{display:flex}
+.video-modal::backdrop{
+  background:rgba(17,12,7,.68);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  opacity:0;transition:opacity .24s;
+}
+.video-modal.open,.video-modal.open::backdrop{opacity:1}
 body.video-open{overflow:hidden}
-.video-modal-backdrop{position:absolute;inset:0}
 .video-modal-dialog{
-  position:relative;z-index:1;width:min(980px,100%);
-  background:#130f0b;color:var(--paper);
-  border:1px solid rgba(246,241,232,.22);
-  box-shadow:0 26px 80px rgba(0,0,0,.45);
-  padding:18px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  padding:10px;gap:10px;border-radius:26px;
+  background:linear-gradient(130deg,#fff8df30,transparent 48%,#ffe0a713),#221b14b3;
+  border:1px solid #fff1d36e;
+  transform:translateY(8px) scale(.965);
+  transition:transform .34s var(--ease-out);
 }
+.video-bar,.video-controls{
+  display:flex;align-items:center;width:100%;gap:8px;
+}
+.video-bar{padding-left:8px}
+.video-caption{
+  flex:1;font:400 18px/1.18 'Newsreader',serif;text-wrap:balance;
+}
+.video-count{display:block;font:600 12px/1.5 'Manrope',sans-serif;color:#eed19e;letter-spacing:.14em}
+.video-controls{justify-content:space-between}
+.video-step{
+  display:grid;place-items:center;cursor:pointer;width:44px;height:44px;border-radius:50%;
+  color:var(--paper);background:#ffffff0c;border:1px solid #ffefce59;
+  transition:background .25s,transform .25s,color .25s;
+}
+.video-step svg{width:18px;fill:currentColor}
+.video-step:active{transform:scale(.91)}
+@media(hover:hover){
+  .video-step:hover{background:var(--paper);color:var(--ink)}
+}
+.video-modal.open .video-modal-dialog{transform:none}
 .video-frame{
-  aspect-ratio:16/9;background:#000;overflow:hidden;
+  width:100%;aspect-ratio:9/16;max-height:calc(100vh - 188px);max-height:calc(100dvh - 188px);
+  background:#100c08 center / cover;overflow:hidden;border-radius:16px;
 }
-.video-modal-dialog.is-portrait{width:min(420px,100%)}
-.video-modal-dialog.is-portrait .video-frame{aspect-ratio:9/16;max-height:calc(100vh - 150px)}
 .video-frame iframe{width:100%;height:100%;border:0;display:block}
 .video-modal-close{
-  position:absolute;right:10px;top:10px;z-index:2;
-  width:38px;height:38px;border-radius:50%;
-  border:1px solid rgba(246,241,232,.32);
-  background:rgba(19,15,11,.76);color:var(--paper);
-  font-size:24px;line-height:1;cursor:pointer;
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  font-size:26px;line-height:1;cursor:pointer;
+  transition:color .25s,background-color .25s,transform .36s var(--ease-out);
 }
+.video-modal-close:hover{color:var(--ink);background-color:var(--paper);transform:rotate(90deg)}
+.video-modal-close:focus-visible{outline-offset:2px}
 .video-open-link{
-  display:inline-block;margin-top:14px;color:#d9b985;
-  text-decoration:none;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+  padding:12px 4px;color:var(--paper);font-size:13px;letter-spacing:.05em;
+  text-decoration-color:#d9b985;text-underline-offset:5px;
 }
-@media(max-width:720px){
-  .video-modal{padding:14px}
-  .video-modal-dialog{padding:10px}
-  .video-modal-close{right:14px;top:14px}
-  .video-open-link{font-size:11px}
+.video-open-link:hover{color:#f1d7a3}
+@media(max-height:520px){
+  .video-modal-dialog{padding:6px;gap:6px}
+  .video-modal-dialog{display:grid;grid-template-columns:1fr 44px}
+  .video-bar,.video-controls{display:contents}
+  .video-caption{display:none}
+  .video-open-link{grid-column:2;grid-row:4;font-size:0;padding:0;display:grid;place-items:center;height:44px}
+  .video-open-link::before{content:"YouTube";font-size:11px;letter-spacing:0}
+  .video-modal-close{grid-column:2;grid-row:1}
+  .video-frame{grid-column:1;grid-row:1/5;max-height:calc(100dvh - 44px)}
 }
 /* ====== HALL OF FAME — BIG LOGO WALL ====== */
 .logo-wall-head{
@@ -1777,7 +1971,7 @@ body.video-open{overflow:hidden}
 @media(max-width:520px){.logo-wall{grid-template-columns:repeat(3,1fr)}}
 .logo-cell{
   aspect-ratio:5/3;
-  background:#f7f1e6;
+  background:#fcfaf6;
   display:flex;align-items:center;justify-content:center;
   padding:20px 24px;
   border:1px solid rgba(216,185,133,.18);
@@ -1789,9 +1983,8 @@ body.video-open{overflow:hidden}
   transition:transform .35s, box-shadow .35s, background .35s, z-index 0s linear .35s;
 }
 .logo-cell:hover{
-  transform:scale(1.04);
-  box-shadow:0 24px 50px rgba(0,0,0,.45);
-  background:#f7f1e6;
+  transform:translateY(-3px);
+  box-shadow:0 8px 18px #0004;
   z-index:2;transition:transform .35s, box-shadow .35s, z-index 0s;
 }
 .logo-cell img{
@@ -1822,7 +2015,22 @@ body.video-open{overflow:hidden}
 .logo-cell.logo-btmh{--logo-scale:1.72}
 @media(max-width:900px){.logo-cell{padding:22px 26px}}
 @media(max-width:520px){.logo-cell{padding:14px 12px}}
+.brand-tools{display:none}
 @media(max-width:720px){
+  .brand-tools{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:10px}
+  .brand-meter{flex:1;height:2px;background:#ffffff36;overflow:hidden}
+  .brand-meter::after{
+    content:"";display:block;height:100%;background:#e6c990;
+    width:var(--visible,30%);transform:translateX(var(--offset,0%));
+  }
+  .logo-wall.expanded{
+    --row-size:clamp(54px,calc(10svh - 22px),64px);
+    scroll-margin-top:68px;grid-auto-flow:row;
+    grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;
+    grid-auto-rows:var(--row-size);overflow:visible;
+  }
+  .logo-wall.expanded .logo-cell{min-height:0}
+  .logo-wall.expanded + .brand-tools .brand-meter::after{width:100%;transform:none}
   .logo-wall{
     display:grid;
     grid-auto-flow:column;
@@ -2069,12 +2277,52 @@ body[data-density="compact"] .hall-band{padding:88px 0}
   body[data-density="compact"] .hero[data-variant="cinematic"]{
     padding:0;
     min-height:100svh;
-    height:100svh;
+    height:auto;
   }
   body[data-density="compact"] .hero[data-variant="cinematic"] .hero-grid{
     min-height:100svh;
-    height:100svh;
+    height:auto;
+    padding:88px 0 clamp(36px,9svh,88px);
   }
+  body[data-density="compact"] .hero-headline{font-size:clamp(38px,11.6vw,62px);line-height:1.02}
+  .hero[data-variant="cinematic"] .hero-vi{max-width:23em;color:#ffe6b9}
+}
+@media(max-width:900px) and (max-height:620px){
+  .hero-meta{display:none}
+  body[data-density="compact"] .hero-headline{font-size:36px}
+  .hero[data-variant="cinematic"] .hero-text .eyebrow{font-size:11px;letter-spacing:.14em}
+}
+
+/* Keep the text clear of the portrait on tablets and shorter screens. */
+@media(min-width:901px) and (max-width:1140px){
+  .hero-text .eyebrow .mobile-hero-extra{display:none}
+  .hero-meta{gap:18px}
+  .hero-meta .item .v{font-size:16px}
+}
+@media(min-width:521px) and (max-width:820px){
+  .hero-meta{display:none}
+}
+@media(max-width:960px) and (orientation:landscape) and (max-height:520px){
+  body[data-density="compact"] .hero[data-variant="cinematic"] .hero-grid{
+    min-height:100svh;padding-block:32px 22px;
+  }
+  .hero[data-variant="cinematic"] .hero-image-wrap::after{
+    background:linear-gradient(90deg,#100b06d9,#100b0690 39%,transparent 64%),linear-gradient(0deg,#140f0866,transparent 60%);
+  }
+  .hero[data-variant="cinematic"] .hero-meta{display:none}
+  body[data-lang] .hero[data-variant="cinematic"] .hero-name{
+    margin-bottom:12px;padding-bottom:8px;transform:none;
+  }
+  body[data-lang] .hero[data-variant="cinematic"] .hero-text .eyebrow{margin-bottom:10px}
+  body[data-lang] .hero[data-variant="cinematic"] .hero-headline{
+    font-size:clamp(32px,6.2vw,44px);margin-bottom:14px;line-height:1;
+  }
+  body[data-lang="vi"] .hero[data-variant="cinematic"] .hero-vi{
+    font-size:16px;max-width:45vw;margin-bottom:16px;
+  }
+}
+@media(orientation:landscape) and (max-height:365px){
+  .hero[data-variant="cinematic"] .hero-vi{display:none}
 }
 
 /* ====== ENGLISH-ONLY MODE ====== */
@@ -2120,8 +2368,6 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
   .hero-image-wrap{max-height:56vh;aspect-ratio:4/5;margin-left:-20px;margin-right:-20px}
   .hero[data-variant="cinematic"] .hero-image-wrap{max-height:none}
   .hero-cta{gap:16px}
-  .btn-primary{font-size:15px;padding:9px 16px;background:rgba(246,241,232,.82);border-color:rgba(21,17,13,.18)}
-  .btn-primary svg{width:11px;height:11px}
 
   /* §02 Stagecraft */
   .cap-statement h2{font-size:clamp(34px,9vw,44px)}
@@ -2160,7 +2406,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
     display:inline-flex;align-items:center;justify-content:center;
     grid-column:2;align-self:center;justify-self:start;margin-top:5px;
     min-width:40px;height:28px;padding:0 9px;
-    font-size:9px;line-height:1;white-space:nowrap;letter-spacing:.1em;
+    font-size:11px;line-height:1;white-space:nowrap;letter-spacing:.08em;
     border-radius:999px;
   }
   .reel-card .reel-tag.reel-tag-bilingual{min-width:58px}
@@ -2206,9 +2452,88 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
   .hall-stats .stat .n{font-size:36px}
 }
 
-/* loading reveal */
-.fade-in{opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s}
-.fade-in.in{opacity:1;transform:none}
+.photo-open{
+  position:absolute;right:10px;bottom:10px;width:44px;height:44px;cursor:zoom-in;
+  display:grid;place-items:center;border-radius:50%;color:white;
+  border:1px solid #fff9e988;background:#181207aa;
+  transition:background .25s,transform .3s var(--ease-out),opacity .25s;
+}
+.photo-open svg{width:18px;stroke:currentColor;stroke-width:1.6;fill:none}
+@media(hover:hover){
+  .photo-open{opacity:0;transform:translateY(4px)}
+  .event-media:hover .photo-open,.photo-open:focus-visible{opacity:1;transform:none}
+}
+.photo-open:hover{background:var(--ink)}
+.photo-open:active{transform:scale(.93)}
+body:has(.photo-view[open]){overflow:hidden}
+.photo-view{
+  color:var(--paper);border:0;padding:0;background:transparent;
+  width:min(1200px,94vw);max-width:none;max-height:96vh;max-height:96dvh;
+}
+.photo-view::backdrop{
+  background:#120e09eb;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.photo-view[open]{animation:rise .28s var(--ease-out)}
+.photo-top,.photo-nav{display:flex;align-items:center;gap:10px;padding:6px}
+.photo-top{justify-content:space-between}
+.photo-top h2{
+  font:400 clamp(19px,2.5vw,32px)/1.15 'Newsreader',serif;
+  margin:0;text-wrap:balance;
+}
+.photo-view button{
+  cursor:pointer;flex:none;display:grid;place-items:center;
+  border-radius:50%;min-width:44px;min-height:44px;
+  color:var(--paper);background:#fff9ef12;border:1px solid #fff9ef55;
+  transition:transform .24s var(--ease-out),background .24s;
+}
+.photo-view button:hover{background:#fff9ef30}
+.photo-view button:active{transform:scale(.93)}
+.photo-close{font-size:25px}
+.photo-stage{
+  display:flex;justify-content:center;align-items:center;touch-action:pan-y pinch-zoom;
+  height:calc(96vh - 168px);height:min(calc(96dvh - 168px),var(--photo-height,120vw));
+}
+.photo-stage img{max-height:100%;object-fit:contain}
+.photo-nav{justify-content:center;gap:14px;margin-top:6px}
+.photo-nav[hidden]{display:none}
+.photo-nav button{font:600 14px Manrope,sans-serif;padding:0 18px;border-radius:28px}
+.photo-counter{color:#f1d59f;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+  .photo-nav button{padding:0 13px}
+  .photo-nav{gap:10px}
+}
+/* Motion is progressive. Content stays visible without JS or an observer. */
+@keyframes rise{
+  from{opacity:0;translate:0 16px}
+  to{opacity:1;translate:none}
+}
+@keyframes uncover{
+  from{clip-path:inset(0 0 12%);opacity:.35}
+  to{clip-path:inset(0);opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hero-text > *{animation:rise .68s var(--ease-out) backwards}
+  .hero-text .hero-headline{animation-delay:70ms}
+  .hero-text .hero-vi,.hero-text .hero-meta{animation-delay:135ms}
+  .hero-text .hero-cta{animation-delay:195ms}
+  .enter{animation:rise .58s var(--ease-out) backwards}
+  .event-media.enter{animation:uncover .66s var(--ease-out) backwards}
+  .reel-card.enter:nth-child(even){animation-delay:65ms}
+  .reel-card:focus-within,.portfolio-group-head:focus-within{animation:none}
+  ::view-transition-old(root){animation-duration:.22s}
+  ::view-transition-new(root){animation-duration:.32s}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media(min-width:901px){
+  html{scroll-padding-top:52px}
+  .topnav::after{
+    content:"";position:absolute;bottom:-1px;inset-inline:0;height:2px;
+    background:var(--gold);transform:scaleX(var(--read,0));transform-origin:left;
+  }
+}
 </style>
 </head>
 <body data-palette="champagne" data-lang="en" data-gallery="chapters" data-focus="all" data-density="compact">
@@ -2235,6 +2560,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
 </nav>
 
 <!-- ========== HERO ========== -->
+<button type="button" class="index-trigger floating-index" aria-haspopup="dialog" aria-controls="chapter-index">
+  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 4h18M1 10h18M1 16h12"/></svg>
+  Menu
+</button>
 <section class="hero" id="top" data-variant="cinematic" data-screen-label="01 Hero">
   <button class="lang-toggle lang-toggle-mobile" type="button" title="Switch language" aria-pressed="false">
     <span class="en">EN</span><span class="vn">VN</span>
@@ -2258,7 +2587,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         <div class="hero-cta">
           <a href="#voice" class="btn-primary serif">
             Watch showreel
-            <svg viewBox="0 0 14 14" fill="currentColor" stroke="none"><path d="M3 2l9 5-9 5z"/></svg>
+            <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 2.5Q3 1.1 4.2 1.8L12 6.3Q13.2 7 12 7.7L4.2 12.2Q3 12.9 3 11.5Z"/></svg>
           </a>
         </div>
       </div>
@@ -2365,7 +2694,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
       <button class="reset-focus" type="button" id="industry-reset">↺ Show all brands</button>
     </div>
 
-    <div class="logo-wall" id="logo-wall">
+    <div class="logo-wall" id="logo-wall" role="group" aria-label="Brand logos">
       <!-- Row 1 · broad social proof -->
       <div class="logo-cell logo-hyundai" data-industry="auto"><img src="assets/logo-wall/hyundai.webp" alt="Hyundai" loading="lazy" decoding="async" /></div>
       <div class="logo-cell logo-wide" data-industry="tech"><img src="assets/logo-wall/samsung.webp" alt="Samsung" loading="lazy" decoding="async" /></div>
@@ -2409,10 +2738,14 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
       <div class="logo-cell logo-sulwhasoo" data-industry="retail"><img src="assets/logo-wall/sulwhasoo.webp" alt="Sulwhasoo" loading="lazy" decoding="async" /></div>
     </div>
 
+    <div class="brand-tools">
+      <div class="brand-meter" aria-hidden="true"></div>
+      <button type="button" class="brand-control brand-expand" aria-expanded="false" aria-controls="logo-wall" aria-label="Show all logos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </button>
+    </div>
     <div class="brand-tail" id="hall-display">
-      <div>
-        <p class="tail-title">Additional <em>clients</em></p>
-      </div>
+      <button type="button" class="brand-control brand-pause" aria-pressed="false" aria-label="Pause scrolling"></button>
       <div class="hall-marquee" aria-label="Additional selected brand names">
         <div class="track">
           <span>Mitsubishi</span><span>Bosch</span><span>Celestetic</span><span>Cosmo Entertainment</span><span>Netco Post</span><span>Tokio Marine</span><span>VSAS</span><span>HD Hyundai</span><span>Ministry of Culture · VCCA</span><span>AKA Furniture</span><span>Halong Cream</span><span>TC Motor</span><span>Viettel Security</span><span>Samsung</span><span>Yamaha</span><span>Viglacera</span><span>Zalo Ads</span><span>OEG</span><span>Panasonic</span><span>BIDV MetLife</span><span>Meiko</span><span>Xsolla</span><span>HUCE</span><span>HUST</span><span>FLC Group</span><span>Vingroup</span><span>AEON Mall</span><span>SK-II</span><span>Sulwhasoo</span><span>Fujifilm</span><span>Nissan</span><span>Hyundai TC Motor</span><span>OCB</span><span>VPBank</span><span>SeABank</span><span>PNJ</span><span>DOJI</span><span>Bao Tin Manh Hai</span><span>TASCO Mall</span><span>Dreame</span><span>ERKE</span>
@@ -2432,6 +2765,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         Selected <em>portfolio.</em>
         <span class="vi vi-only">Đa dạng — nhưng vẫn chọn lọc</span>
       </h2>
+      <button type="button" class="index-trigger" aria-haspopup="dialog" aria-controls="chapter-index">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 4h2m3 0h13M1 10h2m3 0h13M1 16h2m3 0h13"/></svg>
+        Browse by event
+      </button>
     </div>
 
     <div class="portfolio-intro">
@@ -2439,7 +2776,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
     </div>
 
     <div class="portfolio-groups">
-      <section class="portfolio-group mobile-collapsible">
+      <section class="portfolio-group mobile-collapsible" id="event-conference">
         <div class="portfolio-group-head">
           <div class="portfolio-group-no">01</div>
           <div class="portfolio-group-title">
@@ -2566,7 +2903,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         </button>
       </section>
 
-      <section class="portfolio-group mobile-collapsible">
+      <section class="portfolio-group mobile-collapsible" id="event-gala">
         <div class="portfolio-group-head">
           <div class="portfolio-group-no">02</div>
           <div class="portfolio-group-title">
@@ -2701,13 +3038,15 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         </button>
       </section>
 
-      <section class="portfolio-group mobile-collapsible">
+      <section class="portfolio-group mobile-collapsible" id="event-esports">
         <div class="portfolio-group-head">
           <div class="portfolio-group-no">03</div>
           <div class="portfolio-group-title">
             <h3>Game <em>&amp; esports event</em></h3>
             <div class="signal">Esports · fan crowd · live stage</div>
-            <a class="gaming-profile-link" href="/gaming/">View Gaming &amp; Esports profile</a>
+            <a class="gaming-profile-link" href="/gaming/">View Gaming &amp; Esports profile
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+            </a>
           </div>
           <p class="group-note">High-energy stages still need clean sponsor cues, player interviews and firm stage control.</p>
         </div>
@@ -2789,7 +3128,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         </button>
       </section>
 
-      <section class="portfolio-group mobile-collapsible">
+      <section class="portfolio-group mobile-collapsible" id="event-festival">
         <div class="portfolio-group-head">
           <div class="portfolio-group-no">04</div>
           <div class="portfolio-group-title">
@@ -2904,7 +3243,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         </button>
       </section>
 
-      <section class="portfolio-group mobile-collapsible">
+      <section class="portfolio-group mobile-collapsible" id="event-dealer">
         <div class="portfolio-group-head">
           <div class="portfolio-group-no">05</div>
           <div class="portfolio-group-title">
@@ -2931,7 +3270,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         </div>
       </section>
 
-      <section class="portfolio-group">
+      <section class="portfolio-group" id="event-automotive">
         <div class="portfolio-group-head">
           <div class="portfolio-group-no">06</div>
           <div class="portfolio-group-title">
@@ -2958,7 +3297,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         </div>
       </section>
 
-      <section class="portfolio-group mobile-collapsible">
+      <section class="portfolio-group mobile-collapsible" id="event-launch">
         <div class="portfolio-group-head">
           <div class="portfolio-group-no">07</div>
           <div class="portfolio-group-title">
@@ -3037,7 +3376,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         </button>
       </section>
 
-      <section class="portfolio-group mobile-collapsible">
+      <section class="portfolio-group mobile-collapsible" id="event-retail">
         <div class="portfolio-group-head">
           <div class="portfolio-group-no">08</div>
           <div class="portfolio-group-title">
@@ -3138,7 +3477,7 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
         </button>
       </section>
 
-      <section class="portfolio-group">
+      <section class="portfolio-group" id="event-hospitality">
         <div class="portfolio-group-head">
           <div class="portfolio-group-no">09</div>
           <div class="portfolio-group-title">
@@ -3233,10 +3572,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">English-led <em>hosting</em></span><span class="vi-only" data-no-translate>Dẫn <em>tiếng Anh</em></span></span>
           <span class="reel-tag reel-tag-bilingual">EN/VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="IdKsXEGXh6o" data-orientation="portrait" role="button" aria-label="Play English-led hosting clip">
+        <button type="button" class="reel-lite portrait" data-yt="IdKsXEGXh6o" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play English-led hosting clip">
           <img src="assets/reel-song-ngu-live.webp" alt="English-led bilingual hosting clip thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play English-led hosting clip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3245,10 +3584,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Audience <em>interaction</em></span><span class="vi-only" data-no-translate>Giao lưu <em>khán giả</em></span></span>
           <span class="reel-tag reel-tag-bilingual">EN/VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="gbImftePuT4" data-orientation="portrait" role="button" aria-label="Play bilingual audience interaction clip">
+        <button type="button" class="reel-lite portrait" data-yt="gbImftePuT4" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play bilingual audience interaction clip">
           <img src="assets/reel-giao-luu-song-ngu.webp" alt="Bilingual audience interaction clip thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play bilingual audience interaction clip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3257,10 +3596,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Gold market <em>talk</em></span><span class="vi-only" data-no-translate>Tọa đàm <em>thị trường vàng</em></span></span>
           <span class="reel-tag reel-tag-bilingual">EN/VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="z2RWml0nxUU" data-orientation="portrait" role="button" aria-label="Play gold market talk reel">
+        <button type="button" class="reel-lite portrait" data-yt="z2RWml0nxUU" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play gold market talk reel">
           <img src="assets/reel-portrait-gold-market.webp" alt="Gold market talk showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play gold market talk reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3269,10 +3608,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Medical <em>event</em></span><span class="vi-only" data-no-translate>Sự kiện <em>y khoa</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="4Xd0qqvz4Mg" data-orientation="portrait" role="button" aria-label="Play medical event hosting clip">
+        <button type="button" class="reel-lite portrait" data-yt="4Xd0qqvz4Mg" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play medical event hosting clip">
           <img src="assets/reel-y-khoa.webp" alt="Medical event hosting clip thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play medical event hosting clip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3281,10 +3620,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Sulwhasoo <em>brand event</em></span><span class="vi-only" data-no-translate>Nhãn hàng <em>Sulwhasoo</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="tBz9elg3fFM" data-orientation="portrait" role="button" aria-label="Play Sulwhasoo brand event clip">
+        <button type="button" class="reel-lite portrait" data-yt="tBz9elg3fFM" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Sulwhasoo brand event clip">
           <img src="assets/reel-sulwhasoo.webp" alt="Sulwhasoo brand event hosting clip thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Sulwhasoo brand event clip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3293,10 +3632,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Seminar <em>moderation</em></span><span class="vi-only" data-no-translate>Dẫn <em>hội thảo</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="Uo4_HoHwDos" data-orientation="portrait" role="button" aria-label="Play seminar moderation clip">
+        <button type="button" class="reel-lite portrait" data-yt="Uo4_HoHwDos" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play seminar moderation clip">
           <img src="assets/reel-hoi-thao.webp" alt="Seminar moderation clip thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play seminar moderation clip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3305,10 +3644,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Dreame <em>brand moment</em></span><span class="vi-only" data-no-translate>Dreame · <em>sự kiện nhãn hàng</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="rv5svEWzwQU" data-orientation="portrait" role="button" aria-label="Play Dreame brand moment reel">
+        <button type="button" class="reel-lite portrait" data-yt="rv5svEWzwQU" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Dreame brand moment reel">
           <img src="assets/reel-portrait-dreame-brand.webp" alt="Dreame brand event showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Dreame brand moment reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3317,10 +3656,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Dreame <em>product stage</em></span><span class="vi-only" data-no-translate>Dreame · <em>sân khấu sản phẩm</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="Gu5RjSMlR8Y" data-orientation="portrait" role="button" aria-label="Play Dreame product stage reel">
+        <button type="button" class="reel-lite portrait" data-yt="Gu5RjSMlR8Y" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Dreame product stage reel">
           <img src="assets/reel-portrait-dreame-product.webp" alt="Dreame product stage showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Dreame product stage reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3329,10 +3668,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Ha Do Group <em>30th Anniversary</em></span><span class="vi-only" data-no-translate>Ha Do Group · <em>kỷ niệm 30 năm</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="0BaTguw0Fek" data-orientation="portrait" role="button" aria-label="Play Ha Do Group anniversary reel">
+        <button type="button" class="reel-lite portrait" data-yt="0BaTguw0Fek" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Ha Do Group anniversary reel">
           <img src="assets/reel-portrait-hado-anniversary.webp" alt="Ha Do Group 30th anniversary showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Ha Do Group anniversary reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3341,10 +3680,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Ha Do Group <em>gala moment</em></span><span class="vi-only" data-no-translate>Ha Do Group · <em>khoảnh khắc gala</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="lBZrAl4qTJc" data-orientation="portrait" role="button" aria-label="Play Ha Do Group gala moment reel">
+        <button type="button" class="reel-lite portrait" data-yt="lBZrAl4qTJc" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Ha Do Group gala moment reel">
           <img src="assets/reel-portrait-hado-gala.webp" alt="Ha Do Group gala stage showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Ha Do Group gala moment reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3353,10 +3692,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Zalo Ads <em>Connect Night</em></span><span class="vi-only" data-no-translate>Zalo Ads · <em>Connect Night</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="G_1suN54ohU" data-orientation="portrait" role="button" aria-label="Play Zalo Ads Connect Night reel">
+        <button type="button" class="reel-lite portrait" data-yt="G_1suN54ohU" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Zalo Ads Connect Night reel">
           <img src="assets/reel-portrait-zalo-connect.webp" alt="Zalo Ads Connect Night showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Zalo Ads Connect Night reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3365,10 +3704,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Audition 19th Birthday <em>stage</em></span><span class="vi-only" data-no-translate>Audition · <em>sinh nhật 19 năm</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="2PIDZQ4WTwI" data-orientation="portrait" role="button" aria-label="Play Audition 19th Birthday reel">
+        <button type="button" class="reel-lite portrait" data-yt="2PIDZQ4WTwI" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Audition 19th Birthday reel">
           <img src="assets/reel-portrait-audition-19.webp" alt="Audition 19th Birthday showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Audition 19th Birthday reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3377,10 +3716,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Viettel Security <em>client gala</em></span><span class="vi-only" data-no-translate>Viettel Security · <em>gala khách hàng</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="sJRCWfinaWY" data-orientation="portrait" role="button" aria-label="Play Viettel Security gala reel">
+        <button type="button" class="reel-lite portrait" data-yt="sJRCWfinaWY" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Viettel Security gala reel">
           <img src="assets/reel-portrait-viettel-security.webp" alt="Viettel Security showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Viettel Security gala reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3389,10 +3728,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Viettel Store <em>20 Years</em></span><span class="vi-only" data-no-translate>Viettel Store · <em>20 năm</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="ldbaxSCFDwE" data-orientation="portrait" role="button" aria-label="Play Viettel Store 20 years reel">
+        <button type="button" class="reel-lite portrait" data-yt="ldbaxSCFDwE" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Viettel Store 20 years reel">
           <img src="assets/reel-portrait-viettel-store.webp" alt="Viettel Store 20 years showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Viettel Store 20 years reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3401,10 +3740,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">OEG Wonderland <em>live stage</em></span><span class="vi-only" data-no-translate>OEG Wonderland · <em>sân khấu giải trí</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="wfv1HNH2bog" data-orientation="portrait" role="button" aria-label="Play OEG Wonderland reel">
+        <button type="button" class="reel-lite portrait" data-yt="wfv1HNH2bog" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play OEG Wonderland reel">
           <img src="assets/reel-portrait-oeg-wonderland.webp" alt="OEG Wonderland showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play OEG Wonderland reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
 
       <article class="reel-card">
@@ -3413,10 +3752,10 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
           <span class="reel-cap serif"><span class="en-only">Tray Hoi Festival <em>outdoor stage</em></span><span class="vi-only" data-no-translate>Trẩy Hội Festival · <em>sân khấu ngoài trời</em></span></span>
           <span class="reel-tag">VN</span>
         </div>
-        <div class="reel-lite portrait" data-yt="5_XNbfQhY2s" data-orientation="portrait" role="button" aria-label="Play Tray Hoi Festival reel">
+        <button type="button" class="reel-lite portrait" data-yt="5_XNbfQhY2s" data-orientation="portrait" aria-haspopup="dialog" aria-label="Play Tray Hoi Festival reel">
           <img src="assets/reel-portrait-tray-hoi.webp" alt="Tray Hoi Festival showreel thumbnail" loading="lazy" decoding="async" />
-          <button class="reel-play" type="button" aria-label="Play Tray Hoi Festival reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-        </div>
+          <span class="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>
+        </button>
       </article>
     </div>
 
@@ -3453,30 +3792,197 @@ body[data-lang="vi"] #works .portfolio-intro{display:none}
     </div>
 
     <div class="foot-base">
-      <div>© 2026 Nga Lyna · All rights reserved.</div>
+      <div>© 2026 Nga Lyna · <span>All rights reserved.</span></div>
       <div>Designed with composure.</div>
     </div>
   </div>
 </footer>
 
-<!-- (mobile sticky CTA removed — single hero button only) -->
-
-<div class="video-modal" id="video-modal" aria-hidden="true">
-  <div class="video-modal-backdrop" data-close-video></div>
-  <div class="video-modal-dialog" role="dialog" aria-modal="true" aria-label="Showreel video">
-    <button class="video-modal-close" type="button" data-close-video aria-label="Close video">&times;</button>
-    <div class="video-frame" id="video-frame"><div id="youtube-player"></div></div>
-    <a class="video-open-link" id="video-open-link" href="#" target="_blank" rel="noopener">Open on YouTube</a>
+<dialog class="chapter-index" id="chapter-index" aria-labelledby="index-title">
+  <div class="index-head">
+    <h2 id="index-title">Navigate</h2>
+    <button class="lang-toggle" type="button" aria-pressed="false">
+      <span class="en">EN</span><span class="vn">VN</span>
+    </button>
+    <form method="dialog"><button type="submit" autofocus aria-label="Close menu">&times;</button></form>
   </div>
-</div>
+  <nav>
+    <div class="index-chapters">
+      <a href="#top">Top</a>
+      <a href="#why">Stagecraft</a>
+      <a href="#hall">Brands</a>
+      <a href="#works">Portfolio</a>
+      <a href="#voice">Showreel</a>
+    </div>
+    <h3>Event types</h3>
+    <div class="index-events" data-no-translate></div>
+  </nav>
+</dialog>
+
+<dialog class="photo-view" aria-labelledby="photo-title">
+  <div class="photo-top">
+    <h2 id="photo-title"></h2>
+    <button type="button" class="photo-close" autofocus aria-label="Close photo">&times;</button>
+  </div>
+  <div class="photo-stage"><img alt=""></div>
+  <div class="photo-nav">
+    <button type="button" data-photo="-1">Previous</button>
+    <span class="photo-counter" aria-live="polite" data-no-translate></span>
+    <button type="button" data-photo="1">Next</button>
+  </div>
+</dialog>
+
+<dialog class="video-modal" id="video-modal" aria-label="Showreel">
+  <div class="video-modal-dialog">
+    <div class="video-bar">
+      <div class="video-caption" aria-live="polite" aria-atomic="true">
+        <span class="video-count"></span>
+        <span class="video-title"></span>
+      </div>
+      <button class="video-modal-close" type="button" autofocus aria-label="Close video">&times;</button>
+    </div>
+    <div class="video-frame" id="video-frame"></div>
+    <div class="video-controls">
+      <button type="button" class="video-step" data-step="-1" aria-label="Previous video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h2v16H4zm16 0L8 12l12 8z"/></svg>
+      </button>
+      <a class="video-open-link" id="video-open-link" href="#" target="_blank" rel="noopener">Open on YouTube</a>
+      <button type="button" class="video-step" data-step="1" aria-label="Next video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 4h2v16h-2zM4 4l12 8-12 8z"/></svg>
+      </button>
+    </div>
+  </div>
+</dialog>
 
 <!-- ========== SCRIPTS ========== -->
 <!-- Vanilla interactivity (works without React) -->
 <script>
 // Sticky nav state
 const nav = document.getElementById('topnav');
-window.addEventListener('scroll', () => {
-  nav.classList.toggle('scrolled', window.scrollY > 30);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const navLinks = Array.from(nav.querySelectorAll('.nav-links a'));
+const chapters = navLinks.map(link => document.querySelector(link.hash));
+const chapterIndex = document.getElementById('chapter-index');
+const mobileIndex = document.querySelector('.floating-index');
+const eventIndex = chapterIndex.querySelector('.index-events');
+const eventGroups = Array.from(document.querySelectorAll('.portfolio-group'));
+const eventLinks = eventGroups.map(group => {
+  const link = document.createElement('a');
+  link.href = '#' + group.id;
+  eventIndex.append(link);
+  return link;
+});
+function localizeIndex(){
+  chapterIndex.querySelector('form button').setAttribute('aria-label',document.documentElement.lang === 'vi' ? 'Đóng menu' : 'Close menu');
+  eventLinks.forEach((link,index) => {
+    const group = eventGroups[index];
+    const number = document.createElement('span');
+    number.textContent = group.querySelector('.portfolio-group-no').textContent;
+    link.replaceChildren(number,group.querySelector('h3').textContent);
+  });
+}
+document.querySelectorAll('.index-trigger').forEach(button => {
+  button.addEventListener('click',() => {
+    const currentGroup = eventGroups.find(group => {
+      const rect = group.getBoundingClientRect();
+      return rect.top <= innerHeight * .3 && rect.bottom > innerHeight * .3;
+    });
+    const currentHash = '#' + (currentGroup || chapters[activeChapter] || document.getElementById('top')).id;
+    chapterIndex.querySelectorAll('a').forEach(link => {
+      if(link.hash === currentHash) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+    chapterIndex.showModal();
+    chapterIndex.scrollTop = 0;
+    if(button !== mobileIndex && chapterIndex.scrollHeight === chapterIndex.clientHeight){
+      eventLinks[0].focus({preventScroll:true});
+    }
+  });
+});
+chapterIndex.addEventListener('click',event => {
+  if(event.target === chapterIndex){
+    const rect = chapterIndex.getBoundingClientRect();
+    if(event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) chapterIndex.close();
+  }
+});
+let activeChapter = -1;
+let lastScroll = 0;
+let showMenuTimer;
+let scrollDestination = null;
+let scrollIdleTimer;
+function finishChapterScroll(){
+  clearTimeout(scrollIdleTimer);
+  scrollDestination = null;
+  lastScroll = Math.max(0,scrollY);
+  mobileIndex.classList.toggle('visible',scrollY > innerHeight * .65);
+  updateNav();
+}
+function updateNav(){
+  const maxScroll = document.documentElement.scrollHeight - innerHeight;
+  let current = -1;
+  if(scrollDestination){
+    // Keep the chosen link highlighted while passing other sections.
+    current = chapters.indexOf(scrollDestination.closest('.chap,.hall-band'));
+    clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = setTimeout(finishChapterScroll,150);
+  }else{
+    chapters.forEach((section,index) => {
+      if(section.getBoundingClientRect().top <= innerHeight * .3) current = index;
+    });
+  }
+  nav.classList.toggle('scrolled', scrollY > 48);
+  const delta = scrollY - lastScroll;
+  if(!scrollDestination && (scrollY < innerHeight * .65 || Math.abs(delta) > 12)){
+    clearTimeout(showMenuTimer);
+    mobileIndex.classList.toggle('visible',scrollY > innerHeight * .65 &&
+      (delta < 0 || Math.abs(delta) > innerHeight / 2 || mobileIndex.matches(':focus-visible')));
+    if(scrollY > innerHeight * .65 && delta > 0){
+      showMenuTimer = setTimeout(() => mobileIndex.classList.add('visible'),550);
+    }
+    lastScroll = Math.max(0,scrollY);
+  }
+  nav.style.setProperty('--read',Math.max(0,Math.min(1,scrollY / (maxScroll || 1))));
+  if(current === activeChapter) return;
+  activeChapter = current;
+  navLinks.forEach((link,index) => {
+    if(index === current) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll',updateNav,{passive:true});
+window.addEventListener('resize',updateNav);
+window.addEventListener('load',updateNav);
+
+// Use the browser's interruptible scroll for every chapter, regardless of distance.
+document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach(link => {
+  link.addEventListener('click',event => {
+    if(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.querySelector(link.hash);
+    if(!target) return;
+    // Close first so the dialog's focus restoration doesn't override the target.
+    if(chapterIndex.open) chapterIndex.close();
+    if(link.hash.startsWith('#event-') || link.hash === '#works'){
+      target.querySelector('.event-card')?.querySelectorAll('img').forEach(img => {
+        img.fetchPriority = 'high';
+        img.loading = 'eager';
+      });
+    }
+    if(link.hash === '#voice'){
+      target.querySelectorAll('.reel-card:nth-child(-n+4) img').forEach(img => {
+        img.fetchPriority = 'high';
+        img.loading = 'eager';
+      });
+    }
+    event.preventDefault();
+    if(location.hash !== link.hash) history.pushState(null,'',link.hash);
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    clearTimeout(showMenuTimer);
+    scrollDestination = target;
+    updateNav();
+    target.scrollIntoView({behavior:reducedMotion.matches ? 'instant' : 'smooth'});
+    if(reducedMotion.matches) finishChapterScroll();
+  });
 });
 
 // EN/VN mode: translate visible interface copy without duplicating page layout.
@@ -3484,6 +3990,7 @@ const langToggles = Array.from(document.querySelectorAll('.lang-toggle'));
 const viCopy = {
   'Stagecraft':'Sân khấu',
   'Brands':'Thương hiệu',
+  'Browse by event':'Chọn loại sự kiện',
   'Portfolio':'Sự kiện',
   'Showreel':'Showreel',
   'Bilingual MC ·':'MC song ngữ ·',
@@ -3491,6 +3998,7 @@ const viCopy = {
   'Two languages,':'Hai ngôn ngữ,',
   'one stage.':'một sân khấu.',
   'Watch showreel':'Xem showreel',
+  'Open on YouTube':'Xem trên YouTube',
   'Languages':'Ngôn ngữ',
   'Event types':'Loại sự kiện',
   'Since':'Từ',
@@ -3524,8 +4032,6 @@ const viCopy = {
   'Selected brand work':'Dấu ấn thương hiệu',
   'across industries':'trong nhiều lĩnh vực',
   'Automotive · Finance · Retail & Lifestyle · Tech & Electronics · Corporate & Culture':'Ô tô · tài chính · bán lẻ & phong cách sống · công nghệ & điện tử · doanh nghiệp & văn hoá',
-  'Additional':'Khách hàng',
-  'clients':'khác',
   '04 — Selected portfolio':'04 — Sự kiện',
   'Selected':'Dấu ấn',
   'portfolio.':'tiêu biểu.',
@@ -3719,8 +4225,55 @@ const viCopy = {
   'Trusted by':'Thương hiệu',
   'MC song ngữ Hà Nội':'MC song ngữ Hà Nội',
   'Nga Lyna · Bilingual MC for corporate events, brand moments and public stages — from conferences and gala dinners to launches and outdoor programs.':'Nga Lyna · MC song ngữ cho sự kiện doanh nghiệp, khoảnh khắc thương hiệu và sân khấu đại chúng — từ hội nghị, gala đến ra mắt thương hiệu và chương trình ngoài trời.',
+  'All rights reserved.':'Bảo lưu mọi quyền.',
+  'Previous':'Ảnh trước',
+  'Next':'Ảnh sau',
   'Designed with composure.':'Chỉn chu trong từng chi tiết.'
 };
+
+const logoWall = document.getElementById('logo-wall');
+const brandExpand = document.querySelector('.brand-expand');
+const brandPause = document.querySelector('.brand-pause');
+const marquee = document.querySelector('.hall-marquee');
+function updateBrandControls(){
+  const vi = document.documentElement.lang === 'vi';
+  logoWall.setAttribute('aria-label',vi ? 'Logo thương hiệu' : 'Brand logos');
+  marquee.setAttribute('aria-label',vi ? 'Khách hàng khác' : 'Additional clients');
+  const expanded = logoWall.classList.contains('expanded');
+  const count = logoWall.childElementCount;
+  brandExpand.setAttribute('aria-label',expanded ? (vi ? 'Thu gọn logo' : 'Collapse logos') :
+    (vi ? 'Xem đủ ' + count + ' logo' : 'View all ' + count + ' logos'));
+  brandExpand.setAttribute('aria-expanded',expanded);
+  const paused = marquee.classList.contains('paused');
+  brandPause.setAttribute('aria-pressed',paused);
+  brandPause.title = paused ? (vi ? 'Tiếp tục chạy tên khách hàng' : 'Resume client names') :
+    (vi ? 'Dừng chạy tên khách hàng' : 'Pause client names');
+  brandPause.setAttribute('aria-label',brandPause.title);
+}
+function updateBrandMeter(){
+  if(!logoWall.clientWidth) return;
+  const meter = document.querySelector('.brand-meter');
+  meter.style.setProperty('--visible',100 * logoWall.clientWidth / logoWall.scrollWidth + '%');
+  meter.style.setProperty('--offset',100 * logoWall.scrollLeft / logoWall.clientWidth + '%');
+}
+brandExpand.addEventListener('click',() => {
+  const top = brandExpand.getBoundingClientRect().top;
+  const expanded = logoWall.classList.toggle('expanded');
+  updateBrandControls();
+  if(expanded){
+    logoWall.scrollIntoView({block:'start',behavior:reducedMotion.matches ? 'instant' : 'smooth'});
+  }else{
+    window.scrollBy({top:brandExpand.getBoundingClientRect().top - top,behavior:'instant'});
+  }
+  updateBrandMeter();
+});
+brandPause.addEventListener('click',() => {
+  marquee.classList.toggle('paused');
+  updateBrandControls();
+});
+logoWall.addEventListener('scroll',updateBrandMeter,{passive:true});
+window.addEventListener('resize',updateBrandMeter);
+updateBrandMeter();
 
 function setLanguage(lang){
   const nextLang = lang === 'vi' ? 'vi' : 'en';
@@ -3734,6 +4287,8 @@ function setLanguage(lang){
   });
   langToggles.forEach(toggle => {
     toggle.setAttribute('aria-pressed', nextLang === 'vi' ? 'true' : 'false');
+    toggle.title = nextLang === 'vi' ? 'Chuyển sang tiếng Anh' : 'Switch to Vietnamese';
+    toggle.setAttribute('aria-label',toggle.title);
   });
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode(node){
@@ -3760,13 +4315,98 @@ function setLanguage(lang){
     const tail = original.match(/\s*$/)[0];
     node.textContent = lead + translated + tail;
   });
+  localizeIndex();
+  document.querySelectorAll('.photo-open').forEach(button => {
+    const title = button.closest('.event-card').querySelector('h4').innerText;
+    button.setAttribute('aria-label',(nextLang === 'vi' ? 'Xem ảnh ' : 'View photos of ') + title);
+  });
+  updateBrandControls();
+  document.querySelectorAll('.reel-lite').forEach(button => {
+    const label = button.closest('.reel-card').querySelector('.reel-cap').innerText;
+    button.setAttribute('aria-label',(nextLang === 'vi' ? 'Phát video ' : 'Play ') + label);
+  });
   try{ localStorage.setItem('ngalyna-lang', nextLang); }catch(e){}
 }
+
+// Keep the original collage intact and open the actual frame that was tapped.
+const photoView = document.querySelector('.photo-view');
+const photoStage = photoView.querySelector('.photo-stage');
+const photoImage = photoStage.querySelector('img');
+let photos = [];
+let photoIndex = 0;
+function showPhoto(index){
+  photoIndex = (index + photos.length) % photos.length;
+  const source = photos[photoIndex];
+  photoImage.src = source.currentSrc || source.src;
+  photoImage.alt = source.alt;
+  photoView.querySelector('.photo-counter').textContent = (photoIndex + 1) + ' / ' + photos.length;
+  if(!reducedMotion.matches) photoImage.animate([{opacity:.5},{opacity:1}],{duration:220});
+}
+document.querySelectorAll('.event-card .event-media').forEach(media => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'photo-open';
+  button.setAttribute('aria-haspopup','dialog');
+  button.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg>';
+  media.append(button);
+  media.addEventListener('click',event => {
+    photos = Array.from(media.querySelectorAll('img'));
+    if(!photos.length) return;
+    // Hold the controls still across the set, using its tallest aspect ratio.
+    const ratio = Math.max(...photos.map(img => img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1.3));
+    photoStage.style.setProperty('--photo-height',Math.min(130,94 * ratio) + 'vw');
+    button.focus({preventScroll:true});
+    photoView.querySelector('h2').textContent = media.closest('.event-card').querySelector('h4').innerText;
+    photoView.querySelector('.photo-close').setAttribute('aria-label',document.documentElement.lang === 'vi' ? 'Đóng ảnh' : 'Close photo');
+    photoView.querySelector('.photo-nav').hidden = photos.length === 1;
+    showPhoto(Math.max(0,photos.indexOf(event.target)));
+    photoView.showModal();
+  });
+});
+photoView.addEventListener('click',event => {
+  const step = event.target.closest('[data-photo]');
+  if(step) showPhoto(photoIndex + Number(step.dataset.photo));
+  if(event.target === photoView || event.target.closest('.photo-close')) photoView.close();
+});
+photoView.addEventListener('keydown',event => {
+  if(event.altKey || event.metaKey || event.ctrlKey || photos.length < 2) return;
+  if(event.key === 'ArrowLeft' || event.key === 'ArrowRight'){
+    event.preventDefault();
+    showPhoto(photoIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+  }
+});
+let swipeStart;
+photoStage.addEventListener('touchstart',event => {
+  swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+},{passive:true});
+photoStage.addEventListener('touchend',event => {
+  if(!swipeStart || photos.length < 2) return;
+  const dx = event.changedTouches[0].clientX - swipeStart.clientX;
+  const dy = event.changedTouches[0].clientY - swipeStart.clientY;
+  swipeStart = null;
+  if(Math.abs(dx) > Math.max(44,Math.abs(dy)*1.5)) showPhoto(photoIndex + (dx < 0 ? 1 : -1));
+});
 
 if(langToggles.length){
   langToggles.forEach(toggle => {
     toggle.addEventListener('click', () => {
-      setLanguage(document.body.dataset.lang === 'vi' ? 'en' : 'vi');
+      const change = () => {
+        const visible = document.elementFromPoint(innerWidth / 2,innerHeight * .4);
+        const anchor = toggle.closest('footer') || visible?.closest('.event-card, .reel-card, .portfolio-group, .cap-row, .chap, .hall-band') ||
+          Array.from(document.querySelectorAll('.event-card,.reel-card,.cap-row,.portfolio-group-head,.section-head')).find(el => {
+            const rect = el.getBoundingClientRect();
+            return rect.height && rect.bottom > innerHeight * .25 && rect.top < innerHeight * .7;
+          });
+        const y = anchor?.getBoundingClientRect().top;
+        setLanguage(document.body.dataset.lang === 'vi' ? 'en' : 'vi');
+        if(anchor && y < innerHeight * .7){
+          window.scrollBy({top:anchor.getBoundingClientRect().top - y,behavior:'instant'});
+        }
+        if(chapterIndex.open) mobileIndex.classList.add('visible');
+        updateNav();
+      };
+      if(document.startViewTransition && !reducedMotion.matches) document.startViewTransition(change);
+      else change();
     });
   });
   let savedLang = 'en';
@@ -3787,6 +4427,8 @@ const videoModal = document.getElementById('video-modal');
 const videoFrame = document.getElementById('video-frame');
 const videoOpenLink = document.getElementById('video-open-link');
 const videoDialog = videoModal ? videoModal.querySelector('.video-modal-dialog') : null;
+const reels = Array.from(document.querySelectorAll('.reel-lite'));
+let currentReel = 0;
 function normalizeYoutubeId(id){
   const value = String(id || '');
   return /^[A-Za-z0-9_-]{11}$/.test(value) ? value : null;
@@ -3809,174 +4451,107 @@ function openEmbeddedVideo(id){
   const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(safeId)}?${params.toString()}`;
   const iframe = document.createElement('iframe');
   iframe.src = src;
-  iframe.title = 'Nga Lyna showreel';
+  iframe.title = videoDialog.querySelector('.video-title').textContent;
   iframe.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture; web-share';
   iframe.allowFullscreen = true;
   iframe.referrerPolicy = 'strict-origin-when-cross-origin';
   videoFrame.replaceChildren(iframe);
 }
 
-function openVideo(id, orientation){
-  const safeId = normalizeYoutubeId(id);
-  if(!safeId || !videoModal || !videoFrame) return;
-  if(videoOpenLink) videoOpenLink.href = youtubeWatchUrl(safeId);
-  if(videoDialog) videoDialog.classList.toggle('is-portrait', orientation === 'portrait');
-  videoModal.classList.add('open');
-  videoModal.setAttribute('aria-hidden','false');
+function playReel(index){
+  currentReel = (index + reels.length) % reels.length;
+  const trigger = reels[currentReel];
+  const id = normalizeYoutubeId(trigger.dataset.yt);
+  if(!id) return;
+  videoDialog.querySelector('.video-title').textContent = trigger.closest('.reel-card').querySelector('.reel-cap').innerText;
+  videoDialog.querySelector('.video-count').textContent = String(currentReel + 1).padStart(2,'0') + ' / ' + reels.length;
+  videoOpenLink.href = youtubeWatchUrl(id);
+  videoFrame.style.backgroundImage = 'url("' + trigger.querySelector('img').src + '")';
+  openEmbeddedVideo(id);
+  if(!reducedMotion.matches) videoFrame.animate([{opacity:.55},{opacity:1}],{duration:260});
+}
+function openVideo(trigger){
+  if(videoModal.open) return;
+  const vi = document.documentElement.lang === 'vi';
+  videoModal.querySelector('.video-modal-close').setAttribute('aria-label',vi ? 'Đóng video' : 'Close video');
+  videoModal.querySelector('[data-step="-1"]').setAttribute('aria-label',vi ? 'Video trước' : 'Previous video');
+  videoModal.querySelector('[data-step="1"]').setAttribute('aria-label',vi ? 'Video tiếp theo' : 'Next video');
+  trigger.focus({preventScroll:true});
   document.body.classList.add('video-open');
-  openEmbeddedVideo(safeId);
+  videoModal.showModal();
+  playReel(reels.indexOf(trigger));
+  const from = trigger.getBoundingClientRect();
+  const to = videoModal.getBoundingClientRect();
+  videoDialog.style.transformOrigin = (from.left + from.width/2 - to.left) + 'px ' + (from.top + from.height/2 - to.top) + 'px';
+  videoModal.classList.add('open');
 }
-function closeVideo(){
-  if(!videoModal || !videoFrame) return;
+async function closeVideo(){
+  if(!videoModal.classList.contains('open')) return;
   videoModal.classList.remove('open');
-  videoModal.setAttribute('aria-hidden','true');
+  videoFrame.replaceChildren();
+  await Promise.allSettled(videoModal.getAnimations({subtree:true}).map(animation => animation.finished));
+  videoModal.close();
   document.body.classList.remove('video-open');
-  videoFrame.replaceChildren(Object.assign(document.createElement('div'), {id:'youtube-player'}));
 }
-document.querySelectorAll('.reel-lite').forEach(el=>{
-  el.style.cursor='pointer';
-  let pointerHandled = false;
-  const activateReel = () => {
-    const id = el.dataset.yt;
-    openVideo(id, el.dataset.orientation);
-  };
-  el.addEventListener('pointerup', e => {
-    if(e.pointerType === 'mouse') return;
-    pointerHandled = true;
-    window.setTimeout(() => {
-      pointerHandled = false;
-    }, 500);
-    e.preventDefault();
-    activateReel();
-  });
-  el.addEventListener('click', e => {
-    if(pointerHandled){
-      e.preventDefault();
-      return;
-    }
-    activateReel();
+reels.forEach(el => el.addEventListener('click',() => openVideo(el)));
+videoModal.querySelectorAll('.video-step').forEach(button => {
+  button.addEventListener('click',() => {
+    if(videoModal.classList.contains('open')) playReel(currentReel + Number(button.dataset.step));
   });
 });
-document.querySelectorAll('[data-close-video]').forEach(el=>el.addEventListener('click', closeVideo));
-document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeVideo(); });
+videoModal.addEventListener('keydown',event => {
+  if(event.repeat || event.altKey || event.ctrlKey || event.metaKey || !videoModal.classList.contains('open')) return;
+  if(event.key === 'ArrowLeft' || event.key === 'ArrowRight'){
+    event.preventDefault();
+    playReel(currentReel + (event.key === 'ArrowLeft' ? -1 : 1));
+  }
+});
+videoModal.querySelector('.video-modal-close').addEventListener('click',closeVideo);
+videoModal.addEventListener('click',event => {if(event.target === videoModal) closeVideo()});
+videoModal.addEventListener('cancel',event => {
+  event.preventDefault();
+  closeVideo();
+});
 
+// Put the control between complete rows. Expanding only changes content below it.
+const singleColumn = matchMedia('(max-width: 900px)');
+const wideGrid = matchMedia('(min-width: 1101px)');
 document.querySelectorAll('[data-more-toggle]').forEach(button => {
   const group = button.closest('.portfolio-group');
-  if(!group) return;
-  const extraCardSelector = '.event-grid > .event-card:nth-child(n+5)';
+  const grid = group.querySelector('.event-grid');
+  const cards = Array.from(grid.children);
+  const panel = document.createElement('div');
+  panel.id = group.id + '-more';
+  panel.className = 'event-panel';
+  panel.inert = true;
+  const extra = document.createElement('div');
+  extra.className = 'event-grid extra-events';
+  panel.append(extra);
+  button.after(panel);
+  button.setAttribute('aria-controls',panel.id);
 
-  function nextPortfolioAnchor(){
-    let nextGroup = group.nextElementSibling;
-    while(nextGroup && !nextGroup.classList.contains('portfolio-group')){
-      nextGroup = nextGroup.nextElementSibling;
+  function arrangeRows(){
+    const threeAcross = wideGrid.matches && grid.matches('.is-editorial-seven:not(.gala-grid),.is-featured-six');
+    const visible = singleColumn.matches || threeAcross ? 4 : 3;
+    if(grid.childElementCount !== visible){
+      grid.append(...cards.slice(0,visible));
+      extra.append(...cards.slice(visible));
     }
-    return nextGroup || group.nextElementSibling || group;
+    extra.classList.toggle('three-across',wideGrid.matches && extra.childElementCount >= 3);
   }
+  arrangeRows();
+  singleColumn.addEventListener('change',arrangeRows);
+  wideGrid.addEventListener('change',arrangeRows);
 
-  function keepAnchorStill(anchor, beforeTop){
-    if(!anchor) return;
-    const correctAnchor = () => {
-      const currentTop = anchor.getBoundingClientRect().top;
-      const delta = currentTop - beforeTop;
-      if(Math.abs(delta) <= 0.5) return;
-
-      const root = document.documentElement;
-      const previousScrollBehavior = root.style.scrollBehavior;
-      root.style.scrollBehavior = 'auto';
-      window.scrollTo(0, window.scrollY + delta);
-      root.style.scrollBehavior = previousScrollBehavior;
-    };
-
-    correctAnchor();
-    requestAnimationFrame(() => {
-      correctAnchor();
-    });
-  }
-
-  function preloadImage(img){
-    if(!img) return Promise.resolve();
-    try{ img.loading = 'eager'; }catch(e){}
-    if(img.complete && img.naturalWidth > 0) return Promise.resolve();
-
-    const source = img.currentSrc || img.src;
-    const probe = new Image();
-    probe.decoding = 'async';
-    probe.src = source;
-    const decoded = probe.decode ? probe.decode().catch(() => {}) : new Promise(resolve => {
-      probe.onload = resolve;
-      probe.onerror = resolve;
-    });
-    return decoded.then(() => img.decode ? img.decode().catch(() => {}) : undefined);
-  }
-
-  function preloadExtraCards(){
-    const cards = Array.from(group.querySelectorAll(extraCardSelector));
-    const images = cards.flatMap(card => Array.from(card.querySelectorAll('img')));
-    if(!images.length) return Promise.resolve();
-    return Promise.race([
-      Promise.all(images.map(preloadImage)),
-      new Promise(resolve => window.setTimeout(resolve, 850))
-    ]);
-  }
-
-  function syncCollapseCardHeights(){
-    if(!window.matchMedia('(max-width: 900px)').matches) return;
-    group.querySelectorAll(extraCardSelector).forEach(card => {
-      const visibleHeight = Math.max(card.offsetHeight, card.scrollHeight);
-      card.style.setProperty('--mobile-card-height', `${Math.ceil(visibleHeight)}px`);
-    });
-  }
-
-  button.addEventListener('click', async () => {
-    if(button.disabled) return;
-
-    const isMobile = window.matchMedia('(max-width: 900px)').matches;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const expanded = group.classList.contains('is-expanded');
-
-    if(!isMobile || reduceMotion){
-      group.classList.toggle('is-expanded', !expanded);
-      button.setAttribute('aria-expanded', !expanded ? 'true' : 'false');
-      return;
+  button.addEventListener('click',() => {
+    const opening = button.getAttribute('aria-expanded') !== 'true';
+    if(opening) extra.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+    panel.inert = !opening;
+    button.setAttribute('aria-expanded',String(opening));
+    group.classList.toggle('is-expanded',opening);
+    if(opening && button.getBoundingClientRect().bottom > innerHeight * .72){
+      button.scrollIntoView({block:'center',behavior:reducedMotion.matches ? 'instant' : 'smooth'});
     }
-
-    if(!expanded){
-      group.classList.add('is-preparing-more');
-      button.disabled = true;
-      await preloadExtraCards();
-      group.classList.remove('is-preparing-more');
-      group.classList.add('is-expanded');
-      button.setAttribute('aria-expanded', 'true');
-      window.setTimeout(() => {
-        button.disabled = false;
-      }, 780);
-      return;
-    }
-
-    button.disabled = true;
-    button.setAttribute('aria-expanded', 'false');
-    syncCollapseCardHeights();
-    const target = nextPortfolioAnchor();
-    const targetTopBefore = target.getBoundingClientRect().top;
-    group.classList.add('is-collapsing');
-    group.classList.remove('is-expanded');
-
-    const collapseStartedAt = performance.now();
-    const holdAnchor = () => {
-      keepAnchorStill(target, targetTopBefore);
-      if(performance.now() - collapseStartedAt < 920){
-        requestAnimationFrame(holdAnchor);
-      }
-    };
-    requestAnimationFrame(holdAnchor);
-
-    window.setTimeout(() => {
-      group.classList.remove('is-collapsing');
-      keepAnchorStill(target, targetTopBefore);
-      requestAnimationFrame(() => keepAnchorStill(target, targetTopBefore));
-      window.setTimeout(() => keepAnchorStill(target, targetTopBefore), 80);
-      button.disabled = false;
-    }, 760);
   });
 });
 
@@ -3991,25 +4566,21 @@ if(gtabsEl){
   });
 }
 
-// Fade in on scroll — with gentle per-group stagger
-const fadeEls = document.querySelectorAll('.section-head, .cap-row, .cap-statement, .hall-quote, .hall-stats, .brand-tail, .reel-card');
-fadeEls.forEach(el=>{
-  el.classList.add('fade-in');
-  // stagger: position among fade-in siblings sharing the same parent (capped)
-  const sibs = Array.from(el.parentNode.children).filter(c=>c.classList.contains('fade-in'));
-  const idx = sibs.indexOf(el);
-  if(idx > 0) el.style.transitionDelay = Math.min(idx, 6) * 70 + 'ms';
-});
-const io = new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }});
-},{threshold:.12});
-fadeEls.forEach(el=>io.observe(el));
-
-if(window.matchMedia('(hover: none)').matches){
-  const cardMotion = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>e.target.classList.toggle('in-view', e.isIntersecting));
-  }, {threshold:.42, rootMargin:'0px 0px -12% 0px'});
-  document.querySelectorAll('.event-card').forEach(card=>cardMotion.observe(card));
+const revealTargets = document.querySelectorAll(
+  '.section-head, .cap-row, .cap-statement, .hall-quote, .hall-stats, .portfolio-group-head, .event-media, .reel-card, .foot-heading'
+);
+if('IntersectionObserver' in window && !reducedMotion.matches){
+  const reveals = new IntersectionObserver(entries => {
+    for(const entry of entries){
+      if(!entry.isIntersecting) continue;
+      // Skip intermediate image reveals during navigation. They can still play
+      // when the visitor returns to these cards by scrolling manually.
+      if(scrollDestination && !scrollDestination.contains(entry.target)) continue;
+      reveals.unobserve(entry.target);
+      if(!scrollDestination && entry.boundingClientRect.top > 0) entry.target.classList.add('enter');
+    }
+  }, {rootMargin:'0px 0px 24px 0px'});
+  revealTargets.forEach(el => reveals.observe(el));
 }
 
 // Keep initial load light, then warm useful below-fold images first.
